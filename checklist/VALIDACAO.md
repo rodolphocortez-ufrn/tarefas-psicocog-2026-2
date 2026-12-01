@@ -1,0 +1,32 @@
+# Checklist de validação (copiar um bloco por tarefa)
+
+## Tarefa: NN-<tema> — versão __ — gerada por ____ — revisada por ____
+
+**Fluxo**
+- [ ] Consentimento bloqueia o avanço sem aceite
+- [ ] Sociodemográficos validam idade e campos obrigatórios
+- [ ] Instruções batem com a spec (texto)
+- [ ] Treino com feedback (se previsto) e tela de transição para o bloco principal
+- [ ] Tela de instrução antes de cada bloco/etapa com regra nova
+- [ ] Encerramento / debriefing conforme a spec
+
+**Desenho**
+- [ ] Número de ensaios por condição/bloco = spec (contar no CSV exportado)
+- [ ] Contrabalanceamento e aleatorização como na spec (rodar 3 sessões e comparar ordens)
+- [ ] Temporização (fixação, exibição, intervalo, limite) = spec
+- [ ] Teclas e botões de toque corretos; `event.repeat` ignorado
+
+**Dados**
+- [ ] Uma linha por ensaio (ou por palavra, na Memória), com todas as colunas comuns + extras da spec
+- [ ] `correto` e `resposta_correta` conferidos à mão em 5 ensaios
+- [ ] TR plausível (simular respostas rápidas e lentas)
+- [ ] Dados chegam na aba certa da planilha, com acentuação correta (lição do Cronoscópio)
+- [ ] Fallback de envio funciona (desligar a rede antes do fim)
+- [ ] Envio funciona num navegador com 2 ou mais contas Google logadas e em janela anônima (problema do Cronoscópio)
+
+**Dispositivos**
+- [ ] Computador (Chrome e Firefox)
+- [ ] Celular (Android e/ou iPhone), em pé
+- [ ] Duração real ≈ estimada
+
+**Resultado:** ☐ VALIDADA ☐ voltar para correção — observações:

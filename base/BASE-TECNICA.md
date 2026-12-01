@@ -1,0 +1,95 @@
+# Base técnica comum (todas as tarefas)
+
+Herdada do Cronoscópio: página HTML única, dados enviados para Google Sheets via Google Apps Script, formato longo (uma linha por ensaio), sessão identificada só por código aleatório.
+
+## 1. Estrutura de pastas
+
+```
+AGENTS.md
+STATUS.md
+base/BASE-TECNICA.md
+base/apps-script.gs            ← receptor único (escrito uma vez, no passo 0)
+specs/01-pensamento.md … 07-percepcao.md
+tarefas/_referencia/index.html ← primeira tarefa validada (modelo para as demais)
+tarefas/01-pensamento/index.html
+…
+prompts/PROMPT-TAREFA.md
+checklist/VALIDACAO.md
+```
+
+## 2. Fluxo de telas (igual em todas)
+
+1. **Boas-vindas + consentimento** — texto padrão (finalidade exclusivamente educacional, anônimo, pode desistir a qualquer momento, sem resposta certa ou errada). Botão "Concordo e quero participar". Sem concordar, não avança.
+2. **Dados sociodemográficos** — mesmos campos do Cronoscópio: `sexo` (feminino / masculino / outro / prefiro não informar), `idade` (número, 16–100, validar), `escolaridade` (7 categorias do Cronoscópio), `area_curso` (Humanas / Exatas e Tecnologia / Biociências / Outra / Não se aplica), `joga_videogame` (sim/não, ≥1x por semana). Campos extras só se a spec pedir.
+3. **Checagem de dispositivo** — detecta `dispositivo` (computador / celular / tablet) e `modo_resposta` disponível. Se a spec disser "somente computador", mostrar aviso e bloquear em celular.
+4. **Instruções** da tarefa (texto da spec, sem alterar o sentido).
+5. **Treino** (se houver) — com feedback, salvo se a spec disser o contrário. Tela "O treino acabou, agora começa para valer".
+6. **Blocos experimentais** — com tela de instrução antes de cada bloco/etapa quando a regra mudar.
+7. **Envio** — mostra "Enviando seus dados…"; ao confirmar, tela de agradecimento.
+8. **Encerramento** — agradecimento e, se a spec pedir, um *debriefing* curto (ex.: explicar a manipulação oculta). Opcional: resumo de desempenho do participante, apenas se a spec pedir.
+
+## 3. Temporização
+
+- Cruz de fixação padrão: 500 ms (salvo spec).
+- Intervalo entre ensaios padrão: 500 ms (salvo spec).
+- TR = do primeiro quadro em que o estímulo aparece (`requestAnimationFrame`) até o evento de resposta (`keydown`/`pointerdown`), em ms, arredondado a 1 casa.
+- Ignorar teclas com `event.repeat`. Registrar teclas apertadas antes do estímulo como `antecipacoes` (contagem por ensaio).
+- Sinalizar `resposta_muito_rapida` = TR < 150 ms (só sinaliza; não exclui).
+- Se a spec define limite de tempo, ao estourar: `sem_resposta = 1`, `tr_ms` vazio.
+
+## 4. Colunas comuns (todas as tarefas, nesta ordem)
+
+| coluna | conteúdo |
+|---|---|
+| `id_sessao` | código aleatório (8 caracteres) |
+| `data_hora` | ISO 8601 do início da sessão |
+| `tarefa` | slug da tarefa (ex.: `pensamento_enquadramento`) |
+| `versao` | versão da tarefa (ex.: `1.0`) |
+| `sexo`, `idade`, `escolaridade`, `area_curso`, `joga_videogame` | sociodemográficos |
+| `dispositivo` | computador / celular / tablet |
+| `modo_resposta` | teclado / mouse / toque (do ensaio) |
+| `bloco` | nome do bloco/etapa |
+| `tipo_ensaio` | treino / experimental / controle |
+| `ensaio_no_bloco` | 1, 2, … |
+| `ensaio_global` | 1, 2, … na sessão |
+| `condicao` | condição experimental (definida na spec) |
+| `estimulo` | descrição textual do estímulo |
+| `resposta` | o que o participante respondeu |
+| `resposta_correta` | o que seria correto (vazio se não houver certo/errado) |
+| `correto` | 1 / 0 / vazio |
+| `tr_ms` | tempo de resposta |
+| `sem_resposta` | 1 / 0 |
+| `antecipacoes` | contagem |
+| `resposta_muito_rapida` | 1 / 0 |
+
+**Colunas extras**: cada spec lista as suas (seção "Registro"). Vão depois das comuns, com nomes em `snake_case`, sem acento.
+
+Ensaios de treino também são enviados (com `tipo_ensaio = treino`); a análise os exclui.
+
+## 5. Envio
+
+[DECIDIDO] Uma base de dados separada por tarefa. [DECIDIDO 27/11] Opção A (Google Sheets + Apps Script); opção B só como plano B:
+- **Opção A — Google Sheets + Apps Script** (como o Cronoscópio): uma planilha por tarefa, cada uma com seu script e sua URL. Implantar como *Executar como: eu* / *Quem pode acessar: qualquer pessoa*, para o participante nunca precisar entrar numa conta Google.
+- **Opção B — DataPipe + OSF** (gratuito, feito para experimentos em navegador): um "experimento" DataPipe por tarefa; cada sessão vira um arquivo CSV no projeto OSF; junta-se tudo na análise.
+
+Causa do problema no Cronoscópio: a página do jogo era aberta no próprio endereço do Apps Script (`script.google.com/.../exec`). Com várias contas Google logadas, o Google reescrevia o link para `/macros/u/N/...` e abria com a conta errada. Na arquitetura nova a página fica no GitHub Pages e o participante nunca navega até o Google; o Apps Script só recebe os dados em segundo plano. Por isso a opção A volta a ser viável, desde que passe no teste com várias contas (checklist).
+
+O texto abaixo descreve a opção A; se a B for escolhida, só esta seção muda.
+
+- `fetch(URL_APPS_SCRIPT, {method: "POST", mode: "no-cors", body: JSON.stringify({tarefa, linhas})})`.
+- O Apps Script grava cada tarefa numa **aba com o nome da tarefa**, criando o cabeçalho a partir das chaves da primeira linha.
+- Envio único ao final. Fallback: se falhar, guardar o JSON em `localStorage` e oferecer botão "Tentar enviar de novo" + botão "Baixar meus dados (.json)".
+- A URL do Apps Script fica numa constante no topo do arquivo: `const URL_APPS_SCRIPT = "...";`
+
+## 6. Celular e acessibilidade
+
+- Layout responsivo; botões de resposta com no mínimo 48 px de altura em telas de toque.
+- Em computador, teclas conforme a spec; em toque, botões equivalentes na mesma posição relativa.
+- Cores: usar valores saturados e testados (lista na spec quando a cor for o estímulo).
+- Fonte do estímulo: tamanho fixo em px definido na spec ou, na falta, 48 px.
+
+## 7. Publicação
+
+- Proposta padrão: repositório GitHub com GitHub Pages. Cada tarefa vira `https://<usuario>.github.io/<repo>/tarefas/NN-<tema>/`.
+- [DECIDIDO] GitHub Pages, repositório público (Pages em repositório privado exige plano pago).
+- Por ser público: nenhum nome de aluno, nenhuma URL secreta além do endpoint de envio.
