@@ -70,3 +70,10 @@ Falta (professor): planilha + URL; teste real; várias contas.
 
 Simulação automática (intervalos encurtados só no teste): 198 linhas (20 treino + 178 experimentais: 60/48/35/35); Go/No-Go 45/15, 36/12, 21/14, 21/14; nenhum No-Go seguido; corridas de Go de 1 a 7 antes dos No-Go; etapa 2 com 18+18 Go e 6+6 No-Go; etapas 3–4 com 5 ensaios por alvo (0–6), distâncias ±1/±2 equilibradas (7+7) na etapa 3, 7 No-Go de perseveração + 7 "outros" na etapa 4; regra de cada ensaio, cores, `correto`, comissão/omissão/perseveração conferidos; filtro de cores: aprovado em todas as linhas e caminho de reprovação (1 linha, `filtro_cor = reprovado`) testado no celular; sem erros de JavaScript.
 Falta (professor): planilha + URL; teste real; cronometrar a sessão (estimativa ~12 min); legibilidade do verde nos algarismos; celular.
+
+---
+
+## Tarefa: 06-memoria — versão 1.0 — gerada por Claude (01/12) — revisada por ____
+
+Simulação automática (tempos encurtados só no teste): 12 rodadas (3 treino + 3 blocos de 3); linha do quadrado latino e ordem dos blocos sorteadas e registradas; categorias de cada momento conforme a linha sorteada; `repetida` (inclusive "Pedreiro"/"pedreiro" e "zebra"/"zebras"), `bloqueada` (só em M3, inclusive variantes), `correto` por momento, rodada vazia (`sem_resposta = 1`) e texto pendente ao fim do tempo (`fora_do_tempo = 1`) conferidos; bloqueio em celular herdado da base; sem erros de JavaScript.
+Falta (professor): planilha + URL; teste real (rodadas de 15 e 20 s); piloto das categorias (P9, grupo).
