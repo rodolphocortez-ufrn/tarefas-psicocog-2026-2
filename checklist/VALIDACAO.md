@@ -56,3 +56,10 @@ Falta (professor):
 
 Simulação automática: 42 linhas (6 treino, 12 por condição); 12 incongruentes distintas; nenhuma cor de fonte repetida em ensaios seguidos; estouro de 3 s registrado (`sem_resposta = 1`, `correto = 0`); teclas D/F/J/K e clique conferidos; sem erros de JavaScript.
 Falta (professor): planilha + URL; teste real; várias contas; celular.
+
+---
+
+## Tarefa: 07-percepcao — versão 1.0 — gerada por Claude (01/12) — revisada por ____
+
+Simulação automática: 108 linhas (3 × 4 treino + 3 × 32); composição por etapa e tipo conforme a spec (etapa 3 sem G+L+, 16 G−L−); ordem das etapas 1–2 sorteada e registrada; exposição medida de 198–200 ms; gabarito B/N conferido em todas as linhas; estouro de 2 s registrado; bloqueio em celular confirmado; sem erros de JavaScript.
+Falta (professor): planilha + URL; teste real; várias contas.

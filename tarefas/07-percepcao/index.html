@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tarefa de escolhas — Psicologia Cognitiva UFRN</title>
+<style>
+  /* ===== NÚCLEO COMUM: estilos ===== */
+  :root { --fundo:#F4F5F7; --cartao:#FFFFFF; --texto:#1F2933; --suave:#616E7C; --borda:#D9DEE5;
+          --primaria:#1D4ED8; --primaria-esc:#1E40AF; --verde:#16A34A; --vermelho:#DC2626; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--fundo); color:var(--texto);
+              font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+  body { display:flex; align-items:center; justify-content:center; }
+  .tela { display:none; width:100%; max-width:760px; padding:20px; }
+  .tela.ativa { display:block; }
+  .cartao { background:var(--cartao); border:1px solid var(--borda); border-radius:14px; padding:28px; }
+  h1 { font-size:1.45rem; margin:0 0 14px; }
+  p, li { line-height:1.55; font-size:1.02rem; }
+  .suave { color:var(--suave); font-size:.92rem; }
+  button.btn { background:var(--primaria); color:#fff; border:0; border-radius:10px; padding:14px 22px;
+               font-size:1.05rem; cursor:pointer; min-height:48px; }
+  button.btn:hover { background:var(--primaria-esc); }
+  button.btn:disabled { background:#9AA5B1; cursor:not-allowed; }
+  button.sec { background:#fff; color:var(--primaria); border:1px solid var(--primaria); }
+  .acoes { margin-top:22px; display:flex; gap:12px; flex-wrap:wrap; }
+  form .campo { margin:14px 0; }
+  form label.titulo { display:block; font-weight:600; margin-bottom:6px; }
+  form select, form input[type=number] { width:100%; padding:12px; font-size:1rem; border:1px solid var(--borda);
+               border-radius:8px; background:#fff; }
+  .radios label { display:inline-flex; align-items:center; gap:6px; margin:4px 16px 4px 0; }
+  .erro { color:var(--vermelho); font-size:.92rem; min-height:1.2em; }
+  #palco { display:none; position:fixed; inset:0; align-items:center; justify-content:center; background:var(--fundo); }
+  #palco.ativo { display:flex; }
+  .fixacao { font-size:64px; font-weight:300; }
+  .centro-msg { font-size:clamp(1.6rem,5vw,2.4rem); font-weight:600; text-align:center; padding:20px; }
+
+  /* ===== TAREFA: estilos específicos ===== */
+  .navon { position:absolute; transform:translate(-50%,-50%); display:grid; grid-template-columns:repeat(5,22px);
+           grid-template-rows:repeat(7,21.4px); font-family:"Courier New",Consolas,monospace; font-size:16px;
+           font-weight:700; color:#111; line-height:21.4px; text-align:center; }
+  .navon.mini { position:static; transform:none; grid-template-columns:repeat(5,12px); grid-template-rows:repeat(7,12px);
+                font-size:10px; line-height:12px; }
+  .exemplos { display:flex; gap:28px; flex-wrap:wrap; margin:14px 0; }
+  .exemplo { display:flex; flex-direction:column; align-items:center; gap:8px; padding:12px 16px; border:1px solid var(--borda);
+             border-radius:10px; background:#FAFBFC; }
+  .exemplo .resp { font-size:.92rem; color:var(--suave); }
+  .teclas { display:inline-block; border:1px solid #9AA5B1; border-radius:5px; padding:0 7px; font-weight:700; background:#fff; }
+  .feedback { font-size:1.6rem; font-weight:700; }
+
+</style>
+</head>
+<body>
+
+<!-- ===== NÚCLEO COMUM: telas fixas ===== -->
+<section class="tela ativa" id="t-consentimento"><div class="cartao">
+  <h1>Atividade de Psicologia Cognitiva — UFRN</h1>
+  <p>Você está sendo convidado(a) a participar de uma atividade da disciplina de Psicologia Cognitiva do Departamento de Psicologia da UFRN. A atividade leva <span id="duracao">poucos minutos</span>.</p>
+  <ul>
+    <li>A finalidade é <strong>exclusivamente educacional</strong>: os dados serão usados por estudantes da disciplina para aprender a analisar dados de experimentos.</li>
+    <li>A participação é <strong>anônima</strong>: não pedimos nome, e-mail ou matrícula. Cada participação recebe só um código aleatório.</li>
+    <li>Você pode desistir a qualquer momento, basta fechar a página. Nesse caso, nada é enviado.</li>
+    <li>Não há respostas certas ou erradas.</li>
+  </ul>
+  <p class="suave">Ao final, suas respostas são enviadas automaticamente para uma planilha da disciplina.</p>
+  <div class="acoes"><button class="btn" id="b-aceito">Concordo e quero participar</button></div>
+</div></section>
+
+<section class="tela" id="t-dados"><div class="cartao">
+  <h1>Alguns dados sobre você</h1>
+  <form id="f-dados" novalidate>
+    <div class="campo"><label class="titulo">Sexo</label><div class="radios">
+      <label><input type="radio" name="sexo" value="feminino">Feminino</label>
+      <label><input type="radio" name="sexo" value="masculino">Masculino</label>
+      <label><input type="radio" name="sexo" value="outro">Outro</label>
+      <label><input type="radio" name="sexo" value="prefiro não informar">Prefiro não informar</label></div></div>
+    <div class="campo"><label class="titulo" for="idade">Idade (anos)</label>
+      <input type="number" id="idade" min="16" max="100" inputmode="numeric"></div>
+    <div class="campo"><label class="titulo" for="escolaridade">Escolaridade</label>
+      <select id="escolaridade"><option value="">Selecione…</option>
+        <option>Ensino Fundamental incompleto</option><option>Ensino Fundamental completo</option>
+        <option>Ensino Médio incompleto</option><option>Ensino Médio completo</option>
+        <option>Ensino Superior incompleto</option><option>Ensino Superior completo</option>
+        <option>Pós-graduação</option></select></div>
+    <div class="campo"><label class="titulo" for="area">Área do curso (se fizer ou tiver feito graduação)</label>
+      <select id="area"><option value="">Selecione…</option>
+        <option>Humanas</option><option>Exatas e Tecnologia</option><option>Biociências</option>
+        <option>Outra</option><option>Não se aplica</option></select></div>
+    <div class="campo"><label class="titulo">Você joga algum jogo digital pelo menos 1 vez por semana?</label><div class="radios">
+      <label><input type="radio" name="jogo" value="sim">Sim</label>
+      <label><input type="radio" name="jogo" value="não">Não</label></div></div>
+    <div class="erro" id="e-dados"></div>
+    <div class="acoes"><button class="btn" type="submit">Continuar</button></div>
+  </form>
+</div></section>
+
+<section class="tela" id="t-aviso"><div class="cartao">
+  <h1 id="aviso-titulo"></h1><div id="aviso-corpo"></div>
+  <div class="acoes"><button class="btn" id="b-aviso">Começar</button></div>
+</div></section>
+
+<section class="tela" id="t-envio"><div class="cartao">
+  <h1 id="envio-titulo">Enviando suas respostas…</h1>
+  <p id="envio-msg">Aguarde um instante e não feche esta página.</p>
+  <div class="acoes" id="envio-acoes" style="display:none">
+    <button class="btn" id="b-reenviar">Tentar enviar de novo</button>
+    <button class="btn sec" id="b-baixar">Baixar minhas respostas (.json)</button>
+  </div>
+</div></section>
+
+<section class="tela" id="t-fim"><div class="cartao">
+  <h1>Obrigado pela participação!</h1><div id="fim-corpo"></div>
+  <p class="suave">Você já pode fechar esta página.</p>
+  <p class="suave" id="fim-codigo"></p>
+</div></section>
+
+<div id="palco"></div>
+
+<script>
+/* =====================================================================
+   NÚCLEO COMUM — igual em todas as tarefas. Ao criar uma nova tarefa,
+   copie este bloco sem alterações e mude apenas o bloco TAREFA abaixo.
+   ===================================================================== */
+const URL_APPS_SCRIPT = "COLE_AQUI_A_URL_DO_APPS_SCRIPT";
+
+const $ = s => document.querySelector(s);
+const sessao = {
+  id_sessao: Array.from(crypto.getRandomValues(new Uint8Array(6)), b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("").slice(0, 8),
+  data_hora: new Date().toISOString(),
+  dispositivo: (() => {
+    const toque = matchMedia("(pointer:coarse)").matches;
+    if (!toque) return "computador";
+    return Math.min(screen.width, screen.height) >= 600 ? "tablet" : "celular";
+  })()
+};
+const linhas = [];
+let emAndamento = false;
+
+function mostrar(id) {
+  document.querySelectorAll(".tela").forEach(t => t.classList.remove("ativa"));
+  $("#palco").classList.remove("ativo");
+  if (id) $(id).classList.add("ativa");
+}
+function palco(html) { mostrar(null); const p = $("#palco"); p.innerHTML = html; p.classList.add("ativo"); return p; }
+const esperar = ms => new Promise(r => setTimeout(r, ms));
+const proximoQuadro = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(t => r(performance.now()))));
+function embaralhar(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+async function fixacao(ms = 500) { palco('<div class="fixacao">+</div>'); await esperar(ms); }
+
+function aviso(titulo, corpoHtml, rotulo = "Começar") {
+  return new Promise(res => {
+    $("#aviso-titulo").textContent = titulo; $("#aviso-corpo").innerHTML = corpoHtml;
+    $("#b-aviso").textContent = rotulo; mostrar("#t-aviso");
+    $("#b-aviso").onclick = () => res();
+  });
+}
+
+/* Registra uma linha com as colunas comuns + extras da tarefa. */
+let ensaioGlobal = 0;
+function registrar(comuns, extras) {
+  ensaioGlobal++;
+  linhas.push(Object.assign({
+    id_sessao: sessao.id_sessao, data_hora: sessao.data_hora, tarefa: TAREFA.slug, versao: TAREFA.versao,
+    sexo: sessao.sexo, idade: sessao.idade, escolaridade: sessao.escolaridade, area_curso: sessao.area_curso,
+    joga_videogame: sessao.joga_videogame, dispositivo: sessao.dispositivo,
+    modo_resposta: "", bloco: "", tipo_ensaio: "", ensaio_no_bloco: "", ensaio_global: ensaioGlobal,
+    condicao: "", estimulo: "", resposta: "", resposta_correta: "", correto: "",
+    tr_ms: "", sem_resposta: 0, antecipacoes: 0, resposta_muito_rapida: ""
+  }, comuns, extras));
+}
+
+/* Espera uma resposta por teclado (teclas válidas) ou clique/toque em elementos marcados.
+   Retorna {valor, modo, tr_ms, antecipacoes}. O TR começa no quadro em que o estímulo aparece. */
+function aguardarResposta({ teclas = {}, alvos = [], limiteMs = null, inicio }) {
+  return new Promise(res => {
+    let fim = false;
+    const encerrar = (valor, modo) => {
+      if (fim) return; fim = true;
+      document.removeEventListener("keydown", tecla);
+      alvos.forEach(a => a.el.removeEventListener("pointerdown", a.fn));
+      clearTimeout(timer);
+      const tr = valor === null ? null : Math.round((performance.now() - inicio) * 10) / 10;
+      res({ valor, modo, tr_ms: tr });
+    };
+    const tecla = e => { if (e.repeat) return; const k = e.key.toLowerCase(); if (k in teclas) { e.preventDefault(); encerrar(teclas[k], "teclado"); } };
+    document.addEventListener("keydown", tecla);
+    alvos.forEach(a => { a.fn = e => { e.preventDefault(); encerrar(a.valor, e.pointerType === "mouse" ? "mouse" : "toque"); }; a.el.addEventListener("pointerdown", a.fn); });
+    const timer = limiteMs ? setTimeout(() => encerrar(null, ""), limiteMs) : null;
+  });
+}
+/* Conta teclas apertadas antes de o estímulo aparecer (antecipações). */
+function contarAntecipacoes(teclasValidas) {
+  let n = 0; const f = e => { if (!e.repeat && teclasValidas.includes(e.key.toLowerCase())) n++; };
+  document.addEventListener("keydown", f);
+  return () => { document.removeEventListener("keydown", f); return n; };
+}
+
+/* ---------- Envio ---------- */
+async function enviar() {
+  mostrar("#t-envio"); $("#envio-acoes").style.display = "none";
+  $("#envio-titulo").textContent = "Enviando suas respostas…"; $("#envio-msg").textContent = "Aguarde um instante e não feche esta página.";
+  const corpo = JSON.stringify({ tarefa: TAREFA.slug, id_sessao: sessao.id_sessao, linhas });
+  try { localStorage.setItem("pendente_" + TAREFA.slug + "_" + sessao.id_sessao, corpo); } catch (e) {}
+  let ok = false, confirmado = false;
+  if (URL_APPS_SCRIPT.startsWith("https://")) {
+    try {
+      const r = await fetch(URL_APPS_SCRIPT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: corpo });
+      const j = await r.json(); ok = confirmado = !!j.ok;
+      if (!j.ok) console.warn("Receptor respondeu com erro:", j);
+    } catch (e) {
+      // Resposta ilegível (bloqueio do navegador ou página de login/erro do Google): reenvia sem ler.
+      // O servidor ignora duplicatas. Neste caso o envio NÃO é confirmado.
+      console.warn("Envio sem confirmação:", e);
+      try { await fetch(URL_APPS_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: corpo }); ok = true; } catch (e2) { ok = false; }
+    }
+  }
+  if (ok) {
+    try { localStorage.removeItem("pendente_" + TAREFA.slug + "_" + sessao.id_sessao); } catch (e) {}
+    emAndamento = false; mostrar("#t-fim"); $("#fim-corpo").innerHTML = TAREFA.debriefing || "";
+    $("#fim-codigo").textContent = "Código da participação: " + sessao.id_sessao + (confirmado ? "" : " · envio não confirmado");
+  } else {
+    $("#envio-titulo").textContent = "Não foi possível enviar agora";
+    $("#envio-msg").textContent = "Verifique sua conexão e tente de novo. Se não funcionar, baixe o arquivo com suas respostas e envie para quem te convidou.";
+    $("#envio-acoes").style.display = "flex";
+  }
+}
+$("#b-reenviar").onclick = enviar;
+$("#b-baixar").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ tarefa: TAREFA.slug, linhas }, null, 1)], { type: "application/json" }));
+  a.download = TAREFA.slug + "_" + sessao.id_sessao + ".json"; a.click();
+};
+window.addEventListener("beforeunload", e => { if (emAndamento) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- Fluxo inicial ---------- */
+$("#b-aceito").onclick = () => mostrar("#t-dados");
+$("#f-dados").onsubmit = e => {
+  e.preventDefault();
+  const sexo = document.querySelector('input[name=sexo]:checked'), jogo = document.querySelector('input[name=jogo]:checked');
+  const idade = parseInt($("#idade").value, 10);
+  if (!sexo || !jogo || !$("#escolaridade").value || !$("#area").value) { $("#e-dados").textContent = "Por favor, responda todas as perguntas."; return; }
+  if (!(idade >= 16 && idade <= 100)) { $("#e-dados").textContent = "Informe uma idade entre 16 e 100 anos."; return; }
+  Object.assign(sessao, { sexo: sexo.value, idade, escolaridade: $("#escolaridade").value, area_curso: $("#area").value, joga_videogame: jogo.value });
+  if (TAREFA.somenteComputador && sessao.dispositivo !== "computador") {
+    aviso("Use um computador", "<p>Esta tarefa precisa de teclado. Por favor, abra este link num computador.</p>", "Entendi"); return;
+  }
+  emAndamento = true;
+  TAREFA.executar().then(enviar);
+};
+
+/* Ajustes da página a partir dos dados da tarefa (roda depois que o bloco TAREFA é lido). */
+document.addEventListener("DOMContentLoaded", () => {
+  if (TAREFA.duracao) $("#duracao").textContent = TAREFA.duracao;
+  if (TAREFA.titulo) document.title = TAREFA.titulo + " — Psicologia Cognitiva UFRN";
+});
+
+/* =====================================================================
+   TAREFA — 07 Percepção: letras hierárquicas de Navon (spec v2, 01/12/2026)
+   ===================================================================== */
+const MATRIZES = {
+  H: ["X...X","X...X","X...X","XXXXX","X...X","X...X","X...X"],
+  O: [".XXX.","X...X","X...X","X...X","X...X","X...X",".XXX."],
+  E: ["XXXXX","X....","X....","XXXX.","X....","X....","XXXXX"],
+  S: [".XXXX","X....","X....",".XXX.","....X","....X","XXXX."]
+};
+const COMBOS = {
+  "G+L-": [["H","E"],["H","S"],["O","E"],["O","S"]],
+  "G-L+": [["E","H"],["E","O"],["S","H"],["S","O"]],
+  "G-L-": [["E","S"],["S","E"]],
+  "G+L+": [["H","O"],["O","H"]]
+};
+/* Resposta correta (B = há, N = não há) por etapa e tipo. */
+const GABARITO = {
+  global:   { "G+L-": "B", "G-L+": "N", "G-L-": "N", "G+L+": "B" },
+  local:    { "G+L-": "N", "G-L+": "B", "G-L-": "N", "G+L+": "B" },
+  qualquer: { "G+L-": "B", "G-L+": "B", "G-L-": "N" }
+};
+function navonHTML(g, l, classe = "") {
+  return `<div class="navon ${classe}">${MATRIZES[g].join("").split("").map(c => `<span>${c === "X" ? l : ""}</span>`).join("")}</div>`;
+}
+const TAREFA = {
+  slug: "percepcao_navon",
+  versao: "1.0",
+  titulo: "Tarefa de letras",
+  duracao: "cerca de 6 minutos",
+  somenteComputador: true,
+  debriefing: "",
+
+  /* n repetições de cada combinação de um tipo */
+  gerar(tipo, n) { const out = []; for (const [g, l] of COMBOS[tipo]) for (let k = 0; k < n; k++) out.push({ tipo, g, l }); return out; },
+  principal(etapa) {
+    if (etapa === "qualquer") return embaralhar([...this.gerar("G+L-", 2), ...this.gerar("G-L+", 2), ...this.gerar("G-L-", 8)]);
+    return embaralhar([...this.gerar("G+L-", 2), ...this.gerar("G-L+", 2), ...this.gerar("G-L-", 4), ...this.gerar("G+L+", 4)]);
+  },
+  treino(etapa) {
+    const um = t => { const [g, l] = COMBOS[t][Math.floor(Math.random() * COMBOS[t].length)]; return { tipo: t, g, l }; };
+    if (etapa === "qualquer") return embaralhar([um("G+L-"), um("G-L+"), um("G-L-"), um("G-L-")]);
+    return embaralhar([um("G+L-"), um("G-L+"), um("G-L-"), um("G+L+")]);
+  },
+
+  textos: {
+    global: { titulo: "Nível global", corpo: "<p>Você vai ver uma letra grande, formada por letras pequenas. Olhe para a letra <strong>GRANDE</strong>, o formato geral. Se a letra grande for <strong>H ou O</strong>, aperte <span class='teclas'>B</span>. Se não for, aperte <span class='teclas'>N</span>. Ignore as letras pequenas.</p>",
+      ex: [["H","E","B"],["E","H","N"]] },
+    local: { titulo: "Nível local", corpo: "<p>Agora, olhe para as letras <strong>PEQUENAS</strong> que formam a letra grande. Se as letras pequenas forem <strong>H ou O</strong>, aperte <span class='teclas'>B</span>. Se não forem, aperte <span class='teclas'>N</span>. Ignore a letra grande.</p>",
+      ex: [["E","H","B"],["H","E","N"]] },
+    qualquer: { titulo: "Qualquer nível", corpo: "<p>Agora vale qualquer nível. Se <strong>H ou O</strong> aparecer na letra grande, nas letras pequenas ou nas duas, aperte <span class='teclas'>B</span>. Se nenhuma delas for H ou O, aperte <span class='teclas'>N</span>.</p>",
+      ex: [["H","E","B"],["E","H","B"],["E","S","N"]] }
+  },
+  telaEtapa(etapa, num) {
+    const t = this.textos[etapa];
+    const ex = t.ex.map(([g, l, r]) => `<div class="exemplo">${navonHTML(g, l, "mini")}<div class="resp">${g} feito de ${l} → <span class="teclas">${r}</span></div></div>`).join("");
+    return aviso(`Etapa ${num} de 3 — ${t.titulo}`, `${t.corpo}<div class="exemplos">${ex}</div>
+      <p>A letra aparece por um instante, em lugares diferentes da tela. Responda o mais rápido que puder, sem errar.</p>
+      <p class="suave">Primeiro, 4 tentativas de treino com aviso de acerto.</p>`, "Começar o treino");
+  },
+
+  async ensaio(e, etapa, bloco, n, tipoEnsaio) {
+    await fixacao(500);
+    const W = innerWidth, H = innerHeight;
+    const x = Math.round(W / 2 + (Math.random() * 2 - 1) * 0.25 * W), y = Math.round(H / 2 + (Math.random() * 2 - 1) * 0.25 * H);
+    const ant = contarAntecipacoes(["b", "n"]);
+    const p = palco(`<div style="position:absolute;left:${x}px;top:${y}px">${navonHTML(e.g, e.l)}</div>`);
+    const inicio = await proximoQuadro();
+    const antecipacoes = ant();
+    let exposicao = null, respondeu = false;
+    setTimeout(() => requestAnimationFrame(t => { if (!respondeu) { p.innerHTML = ""; exposicao = Math.round((t - inicio) * 10) / 10; } }), 200);
+    const r = await aguardarResposta({ inicio, teclas: { b: "B", n: "N" }, limiteMs: 2000 });
+    respondeu = true;
+    if (exposicao === null) exposicao = r.tr_ms;    // respondeu antes de 200 ms: estímulo ficou até a resposta
+    p.innerHTML = "";
+    const certa = GABARITO[etapa][e.tipo];
+    registrar({
+      modo_resposta: r.modo || "teclado", bloco, tipo_ensaio: tipoEnsaio, ensaio_no_bloco: n, condicao: e.tipo,
+      estimulo: `${e.g} de ${e.l}`, resposta: r.valor || "", resposta_correta: certa,
+      correto: r.valor === certa ? 1 : 0, tr_ms: r.tr_ms === null ? "" : r.tr_ms, sem_resposta: r.valor === null ? 1 : 0,
+      antecipacoes, resposta_muito_rapida: r.tr_ms !== null && r.tr_ms < 150 ? 1 : 0
+    }, {
+      etapa, ordem_etapas: this.ordem, letra_global: e.g, letra_local: e.l, tipo_estimulo: e.tipo,
+      alvo_presente_no_nivel_pedido: certa === "B" ? 1 : 0, pos_x: x, pos_y: y, exposicao_ms: exposicao,
+      largura_janela: W, altura_janela: H, dpr: devicePixelRatio
+    });
+    if (tipoEnsaio === "treino") {
+      const m = r.valor === null ? ["Sem resposta", "var(--suave)"] : r.valor === certa ? ["Correto", "var(--verde)"] : ["Errado", "var(--vermelho)"];
+      palco(`<div class="feedback" style="color:${m[1]}">${m[0]}</div>`); await esperar(800);
+    }
+    await esperar(500);
+  },
+
+  async executar() {
+    this.ordem = Math.random() < .5 ? "GL" : "LG";
+    const etapas = this.ordem === "GL" ? ["global", "local", "qualquer"] : ["local", "global", "qualquer"];
+    await aviso("Instruções", `<p>Nesta tarefa você verá letras grandes formadas por letras pequenas. Aperte, o mais rápido que puder, a tecla <span class="teclas">B</span> quando identificar uma das letras pedidas (<strong>H ou O</strong>) no nível indicado e a tecla <span class="teclas">N</span> quando não identificar.</p>
+      <p>São 3 etapas. Antes de cada uma, você verá qual nível observar.</p>
+      <p class="suave">Mantenha os dedos sobre as teclas B e N.</p>`, "Continuar");
+    for (let k = 0; k < 3; k++) {
+      const etapa = etapas[k];
+      await this.telaEtapa(etapa, k + 1);
+      const tr = this.treino(etapa);
+      for (let i = 0; i < tr.length; i++) await this.ensaio(tr[i], etapa, etapa, i + 1, "treino");
+      await aviso("O treino acabou", "<p>Agora começa para valer. Não haverá mais aviso de acerto ou erro.</p>", "Começar");
+      const pr = this.principal(etapa);
+      for (let i = 0; i < pr.length; i++) await this.ensaio(pr[i], etapa, etapa, i + 1, "experimental");
+    }
+  }
+};
+
+</script>
+</body>
+</html>
