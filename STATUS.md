@@ -10,7 +10,7 @@ Quem gera: `Claude` (aqui) ou `Codex`. Uma tarefa por vez, uma pessoa/ferramenta
 | 02 | Atenção — Stroop | GERADA | falta planilha + URL | Claude | Rodolpho | — | |
 | 04 | Inteligência — analogias | A_CORRIGIR | P1: faltam os 16 itens; P5–P7 aguardam aceite | Codex | Claude | — | Gera assim que chegarem os itens |
 | 07 | Percepção — Navon | GERADA | falta planilha + URL | Claude | Rodolpho | — | |
-| 03 | Funções executivas — Go/No-Go | PRONTA_PARA_GERAR | nenhum bloqueante (spec v2) | Codex | Claude | — | |
+| 03 | Funções executivas — Go/No-Go | GERADA | falta planilha + URL | Claude | Rodolpho | — | |
 | 06 | Memória — fluência | PRONTA_PARA_GERAR | nenhum bloqueante (spec v2) | Claude | Rodolpho | — | Lógica de texto livre: mais delicada |
 | 05 | Linguagem — restauração fonêmica | AGUARDANDO_MATERIAL | P8–P10: frases dos radicais 2–4, controles e gravações | Claude | Rodolpho | — | Depende dos áudios; edição de áudio aqui |
 

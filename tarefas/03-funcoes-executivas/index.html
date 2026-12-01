@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tarefa de escolhas — Psicologia Cognitiva UFRN</title>
+<style>
+  /* ===== NÚCLEO COMUM: estilos ===== */
+  :root { --fundo:#F4F5F7; --cartao:#FFFFFF; --texto:#1F2933; --suave:#616E7C; --borda:#D9DEE5;
+          --primaria:#1D4ED8; --primaria-esc:#1E40AF; --verde:#16A34A; --vermelho:#DC2626; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--fundo); color:var(--texto);
+              font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+  body { display:flex; align-items:center; justify-content:center; }
+  .tela { display:none; width:100%; max-width:760px; padding:20px; }
+  .tela.ativa { display:block; }
+  .cartao { background:var(--cartao); border:1px solid var(--borda); border-radius:14px; padding:28px; }
+  h1 { font-size:1.45rem; margin:0 0 14px; }
+  p, li { line-height:1.55; font-size:1.02rem; }
+  .suave { color:var(--suave); font-size:.92rem; }
+  button.btn { background:var(--primaria); color:#fff; border:0; border-radius:10px; padding:14px 22px;
+               font-size:1.05rem; cursor:pointer; min-height:48px; }
+  button.btn:hover { background:var(--primaria-esc); }
+  button.btn:disabled { background:#9AA5B1; cursor:not-allowed; }
+  button.sec { background:#fff; color:var(--primaria); border:1px solid var(--primaria); }
+  .acoes { margin-top:22px; display:flex; gap:12px; flex-wrap:wrap; }
+  form .campo { margin:14px 0; }
+  form label.titulo { display:block; font-weight:600; margin-bottom:6px; }
+  form select, form input[type=number] { width:100%; padding:12px; font-size:1rem; border:1px solid var(--borda);
+               border-radius:8px; background:#fff; }
+  .radios label { display:inline-flex; align-items:center; gap:6px; margin:4px 16px 4px 0; }
+  .erro { color:var(--vermelho); font-size:.92rem; min-height:1.2em; }
+  #palco { display:none; position:fixed; inset:0; align-items:center; justify-content:center; background:var(--fundo); }
+  #palco.ativo { display:flex; }
+  .fixacao { font-size:64px; font-weight:300; }
+  .centro-msg { font-size:clamp(1.6rem,5vw,2.4rem); font-weight:600; text-align:center; padding:20px; }
+
+  /* ===== TAREFA: estilos específicos ===== */
+  .circulo { width:160px; height:160px; border-radius:50%; box-sizing:border-box; }
+  .circulo.mini { width:64px; height:64px; }
+  .fix-cinza { font-size:64px; font-weight:300; color:#8A94A3; }
+  .conj { display:flex; flex-direction:column; align-items:center; gap:22px; }
+  .alvo { font-size:72px; font-weight:800; color:#111; line-height:1; }
+  .fileira { display:flex; gap:clamp(8px,2.5vw,18px); font-size:40px; font-weight:800; line-height:1; }
+  .conj.mini .alvo { font-size:34px; } .conj.mini .fileira { font-size:22px; gap:7px; } .conj.mini { gap:8px; }
+  .exemplos { display:flex; gap:22px; flex-wrap:wrap; margin:14px 0; }
+  .exemplo { display:flex; flex-direction:column; align-items:center; gap:8px; padding:12px 16px; border:1px solid var(--borda);
+             border-radius:10px; background:#FAFBFC; }
+  .exemplo .resp { font-size:.9rem; color:var(--suave); text-align:center; }
+  .feedback { font-size:1.6rem; font-weight:700; }
+  .filtro { display:flex; flex-direction:column; align-items:center; gap:26px; padding:20px; }
+  .quadrado { width:150px; height:150px; border-radius:12px; }
+  .filtro .acoes { justify-content:center; }
+  .filtro button.btn { min-width:130px; }
+
+</style>
+</head>
+<body>
+
+<!-- ===== NÚCLEO COMUM: telas fixas ===== -->
+<section class="tela ativa" id="t-consentimento"><div class="cartao">
+  <h1>Atividade de Psicologia Cognitiva — UFRN</h1>
+  <p>Você está sendo convidado(a) a participar de uma atividade da disciplina de Psicologia Cognitiva do Departamento de Psicologia da UFRN. A atividade leva <span id="duracao">poucos minutos</span>.</p>
+  <ul>
+    <li>A finalidade é <strong>exclusivamente educacional</strong>: os dados serão usados por estudantes da disciplina para aprender a analisar dados de experimentos.</li>
+    <li>A participação é <strong>anônima</strong>: não pedimos nome, e-mail ou matrícula. Cada participação recebe só um código aleatório.</li>
+    <li>Você pode desistir a qualquer momento, basta fechar a página. Nesse caso, nada é enviado.</li>
+    <li>Não há respostas certas ou erradas.</li>
+  </ul>
+  <p class="suave">Ao final, suas respostas são enviadas automaticamente para uma planilha da disciplina.</p>
+  <div class="acoes"><button class="btn" id="b-aceito">Concordo e quero participar</button></div>
+</div></section>
+
+<section class="tela" id="t-dados"><div class="cartao">
+  <h1>Alguns dados sobre você</h1>
+  <form id="f-dados" novalidate>
+    <div class="campo"><label class="titulo">Sexo</label><div class="radios">
+      <label><input type="radio" name="sexo" value="feminino">Feminino</label>
+      <label><input type="radio" name="sexo" value="masculino">Masculino</label>
+      <label><input type="radio" name="sexo" value="outro">Outro</label>
+      <label><input type="radio" name="sexo" value="prefiro não informar">Prefiro não informar</label></div></div>
+    <div class="campo"><label class="titulo" for="idade">Idade (anos)</label>
+      <input type="number" id="idade" min="16" max="100" inputmode="numeric"></div>
+    <div class="campo"><label class="titulo" for="escolaridade">Escolaridade</label>
+      <select id="escolaridade"><option value="">Selecione…</option>
+        <option>Ensino Fundamental incompleto</option><option>Ensino Fundamental completo</option>
+        <option>Ensino Médio incompleto</option><option>Ensino Médio completo</option>
+        <option>Ensino Superior incompleto</option><option>Ensino Superior completo</option>
+        <option>Pós-graduação</option></select></div>
+    <div class="campo"><label class="titulo" for="area">Área do curso (se fizer ou tiver feito graduação)</label>
+      <select id="area"><option value="">Selecione…</option>
+        <option>Humanas</option><option>Exatas e Tecnologia</option><option>Biociências</option>
+        <option>Outra</option><option>Não se aplica</option></select></div>
+    <div class="campo"><label class="titulo">Você joga algum jogo digital pelo menos 1 vez por semana?</label><div class="radios">
+      <label><input type="radio" name="jogo" value="sim">Sim</label>
+      <label><input type="radio" name="jogo" value="não">Não</label></div></div>
+    <div class="erro" id="e-dados"></div>
+    <div class="acoes"><button class="btn" type="submit">Continuar</button></div>
+  </form>
+</div></section>
+
+<section class="tela" id="t-aviso"><div class="cartao">
+  <h1 id="aviso-titulo"></h1><div id="aviso-corpo"></div>
+  <div class="acoes"><button class="btn" id="b-aviso">Começar</button></div>
+</div></section>
+
+<section class="tela" id="t-envio"><div class="cartao">
+  <h1 id="envio-titulo">Enviando suas respostas…</h1>
+  <p id="envio-msg">Aguarde um instante e não feche esta página.</p>
+  <div class="acoes" id="envio-acoes" style="display:none">
+    <button class="btn" id="b-reenviar">Tentar enviar de novo</button>
+    <button class="btn sec" id="b-baixar">Baixar minhas respostas (.json)</button>
+  </div>
+</div></section>
+
+<section class="tela" id="t-fim"><div class="cartao">
+  <h1>Obrigado pela participação!</h1><div id="fim-corpo"></div>
+  <p class="suave">Você já pode fechar esta página.</p>
+  <p class="suave" id="fim-codigo"></p>
+</div></section>
+
+<div id="palco"></div>
+
+<script>
+/* =====================================================================
+   NÚCLEO COMUM — igual em todas as tarefas. Ao criar uma nova tarefa,
+   copie este bloco sem alterações e mude apenas o bloco TAREFA abaixo.
+   ===================================================================== */
+const URL_APPS_SCRIPT = "COLE_AQUI_A_URL_DO_APPS_SCRIPT";
+
+const $ = s => document.querySelector(s);
+const sessao = {
+  id_sessao: Array.from(crypto.getRandomValues(new Uint8Array(6)), b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("").slice(0, 8),
+  data_hora: new Date().toISOString(),
+  dispositivo: (() => {
+    const toque = matchMedia("(pointer:coarse)").matches;
+    if (!toque) return "computador";
+    return Math.min(screen.width, screen.height) >= 600 ? "tablet" : "celular";
+  })()
+};
+const linhas = [];
+let emAndamento = false;
+
+function mostrar(id) {
+  document.querySelectorAll(".tela").forEach(t => t.classList.remove("ativa"));
+  $("#palco").classList.remove("ativo");
+  if (id) $(id).classList.add("ativa");
+}
+function palco(html) { mostrar(null); const p = $("#palco"); p.innerHTML = html; p.classList.add("ativo"); return p; }
+const esperar = ms => new Promise(r => setTimeout(r, ms));
+const proximoQuadro = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(t => r(performance.now()))));
+function embaralhar(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+async function fixacao(ms = 500) { palco('<div class="fixacao">+</div>'); await esperar(ms); }
+
+function aviso(titulo, corpoHtml, rotulo = "Começar") {
+  return new Promise(res => {
+    $("#aviso-titulo").textContent = titulo; $("#aviso-corpo").innerHTML = corpoHtml;
+    $("#b-aviso").textContent = rotulo; mostrar("#t-aviso");
+    $("#b-aviso").onclick = () => res();
+  });
+}
+
+/* Registra uma linha com as colunas comuns + extras da tarefa. */
+let ensaioGlobal = 0;
+function registrar(comuns, extras) {
+  ensaioGlobal++;
+  linhas.push(Object.assign({
+    id_sessao: sessao.id_sessao, data_hora: sessao.data_hora, tarefa: TAREFA.slug, versao: TAREFA.versao,
+    sexo: sessao.sexo, idade: sessao.idade, escolaridade: sessao.escolaridade, area_curso: sessao.area_curso,
+    joga_videogame: sessao.joga_videogame, dispositivo: sessao.dispositivo,
+    modo_resposta: "", bloco: "", tipo_ensaio: "", ensaio_no_bloco: "", ensaio_global: ensaioGlobal,
+    condicao: "", estimulo: "", resposta: "", resposta_correta: "", correto: "",
+    tr_ms: "", sem_resposta: 0, antecipacoes: 0, resposta_muito_rapida: ""
+  }, comuns, extras));
+}
+
+/* Espera uma resposta por teclado (teclas válidas) ou clique/toque em elementos marcados.
+   Retorna {valor, modo, tr_ms, antecipacoes}. O TR começa no quadro em que o estímulo aparece. */
+function aguardarResposta({ teclas = {}, alvos = [], limiteMs = null, inicio }) {
+  return new Promise(res => {
+    let fim = false;
+    const encerrar = (valor, modo) => {
+      if (fim) return; fim = true;
+      document.removeEventListener("keydown", tecla);
+      alvos.forEach(a => a.el.removeEventListener("pointerdown", a.fn));
+      clearTimeout(timer);
+      const tr = valor === null ? null : Math.round((performance.now() - inicio) * 10) / 10;
+      res({ valor, modo, tr_ms: tr });
+    };
+    const tecla = e => { if (e.repeat) return; const k = e.key.toLowerCase(); if (k in teclas) { e.preventDefault(); encerrar(teclas[k], "teclado"); } };
+    document.addEventListener("keydown", tecla);
+    alvos.forEach(a => { a.fn = e => { e.preventDefault(); encerrar(a.valor, e.pointerType === "mouse" ? "mouse" : "toque"); }; a.el.addEventListener("pointerdown", a.fn); });
+    const timer = limiteMs ? setTimeout(() => encerrar(null, ""), limiteMs) : null;
+  });
+}
+/* Conta teclas apertadas antes de o estímulo aparecer (antecipações). */
+function contarAntecipacoes(teclasValidas) {
+  let n = 0; const f = e => { if (!e.repeat && teclasValidas.includes(e.key.toLowerCase())) n++; };
+  document.addEventListener("keydown", f);
+  return () => { document.removeEventListener("keydown", f); return n; };
+}
+
+/* ---------- Envio ---------- */
+async function enviar() {
+  mostrar("#t-envio"); $("#envio-acoes").style.display = "none";
+  $("#envio-titulo").textContent = "Enviando suas respostas…"; $("#envio-msg").textContent = "Aguarde um instante e não feche esta página.";
+  const corpo = JSON.stringify({ tarefa: TAREFA.slug, id_sessao: sessao.id_sessao, linhas });
+  try { localStorage.setItem("pendente_" + TAREFA.slug + "_" + sessao.id_sessao, corpo); } catch (e) {}
+  let ok = false, confirmado = false;
+  if (URL_APPS_SCRIPT.startsWith("https://")) {
+    try {
+      const r = await fetch(URL_APPS_SCRIPT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: corpo });
+      const j = await r.json(); ok = confirmado = !!j.ok;
+      if (!j.ok) console.warn("Receptor respondeu com erro:", j);
+    } catch (e) {
+      // Resposta ilegível (bloqueio do navegador ou página de login/erro do Google): reenvia sem ler.
+      // O servidor ignora duplicatas. Neste caso o envio NÃO é confirmado.
+      console.warn("Envio sem confirmação:", e);
+      try { await fetch(URL_APPS_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: corpo }); ok = true; } catch (e2) { ok = false; }
+    }
+  }
+  if (ok) {
+    try { localStorage.removeItem("pendente_" + TAREFA.slug + "_" + sessao.id_sessao); } catch (e) {}
+    emAndamento = false; mostrar("#t-fim"); $("#fim-corpo").innerHTML = TAREFA.debriefing || "";
+    $("#fim-codigo").textContent = "Código da participação: " + sessao.id_sessao + (confirmado ? "" : " · envio não confirmado");
+  } else {
+    $("#envio-titulo").textContent = "Não foi possível enviar agora";
+    $("#envio-msg").textContent = "Verifique sua conexão e tente de novo. Se não funcionar, baixe o arquivo com suas respostas e envie para quem te convidou.";
+    $("#envio-acoes").style.display = "flex";
+  }
+}
+$("#b-reenviar").onclick = enviar;
+$("#b-baixar").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ tarefa: TAREFA.slug, linhas }, null, 1)], { type: "application/json" }));
+  a.download = TAREFA.slug + "_" + sessao.id_sessao + ".json"; a.click();
+};
+window.addEventListener("beforeunload", e => { if (emAndamento) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- Fluxo inicial ---------- */
+$("#b-aceito").onclick = () => mostrar("#t-dados");
+$("#f-dados").onsubmit = e => {
+  e.preventDefault();
+  const sexo = document.querySelector('input[name=sexo]:checked'), jogo = document.querySelector('input[name=jogo]:checked');
+  const idade = parseInt($("#idade").value, 10);
+  if (!sexo || !jogo || !$("#escolaridade").value || !$("#area").value) { $("#e-dados").textContent = "Por favor, responda todas as perguntas."; return; }
+  if (!(idade >= 16 && idade <= 100)) { $("#e-dados").textContent = "Informe uma idade entre 16 e 100 anos."; return; }
+  Object.assign(sessao, { sexo: sexo.value, idade, escolaridade: $("#escolaridade").value, area_curso: $("#area").value, joga_videogame: jogo.value });
+  if (TAREFA.somenteComputador && sessao.dispositivo !== "computador") {
+    aviso("Use um computador", "<p>Esta tarefa precisa de teclado. Por favor, abra este link num computador.</p>", "Entendi"); return;
+  }
+  emAndamento = true;
+  TAREFA.executar().then(enviar);
+};
+
+/* Ajustes da página a partir dos dados da tarefa (roda depois que o bloco TAREFA é lido). */
+document.addEventListener("DOMContentLoaded", () => {
+  if (TAREFA.duracao) $("#duracao").textContent = TAREFA.duracao;
+  if (TAREFA.titulo) document.title = TAREFA.titulo + " — Psicologia Cognitiva UFRN";
+});
+
+/* =====================================================================
+   TAREFA — 03 Funções Executivas: Go/No-Go em quatro etapas (spec v2, 01/12/2026)
+   ===================================================================== */
+const VERDE = "#22A55B", VERMELHO = "#E04848";
+const hex = c => c === "verde" ? VERDE : VERMELHO;
+const sorteio = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+function circuloHTML(centro, borda, mini = false) {
+  const b = borda ? `border:${mini ? 7 : 18}px solid ${hex(borda)};` : "";
+  return `<div class="circulo${mini ? " mini" : ""}" style="background:${hex(centro)};${b}"></div>`;
+}
+function conjuntoHTML(alvo, digitos, cores, mini = false) {
+  return `<div class="conj${mini ? " mini" : ""}"><div class="alvo">${alvo}</div><div class="fileira">${
+    digitos.map((d, i) => `<span style="color:${hex(cores[i])}">${d}</span>`).join("")}</div></div>`;
+}
+
+/* Sequência das etapas 1–2: corridas de Go (comprimentos dados) antes de cada No-Go, + Go finais. */
+function sequenciaGoNoGo(corridas, finais) {
+  const seq = [];
+  for (const n of embaralhar(corridas.slice())) { for (let i = 0; i < n; i++) seq.push("go"); seq.push("nogo"); }
+  for (let i = 0; i < finais; i++) seq.push("go");
+  return seq;
+}
+/* Fileira de 6 algarismos (0–6) com 'qtdVerdes' algarismos verdes em posições sorteadas. */
+function fileira(qtdVerdes) {
+  const digitos = Array.from({ length: 6 }, () => sorteio(0, 6));
+  const pos = embaralhar([0, 1, 2, 3, 4, 5]).slice(0, qtdVerdes);
+  const cores = digitos.map((_, i) => pos.includes(i) ? "verde" : "vermelho");
+  return { digitos, cores, qtd_verdes: qtdVerdes, qtd_vermelhos: 6 - qtdVerdes };
+}
+
+const TAREFA = {
+  slug: "fe_gonogo",
+  versao: "1.0",
+  titulo: "Tarefa de atenção e controle de respostas",
+  duracao: "cerca de 12 minutos",
+  somenteComputador: false,
+  debriefing: "<p>Esta tarefa avalia a atenção e o controle de respostas.</p>",
+
+  /* ---------- Montagem dos ensaios ---------- */
+  etapa12(etapa, treino) {
+    let seq;
+    if (treino) seq = embaralhar([["go","go","nogo","go","nogo","go"], ["go","nogo","go","go","nogo","go"], ["go","go","nogo","go","go","nogo"]])[0];
+    else if (etapa === 1) seq = sequenciaGoNoGo([1,2,3,4,5,6,7, 1,2,2,2,2,2,2,1], 3);   // 60: 45 Go / 15 No-Go
+    else seq = sequenciaGoNoGo([1,2,3,4,5,6,7, 1,1,1,1,2], 2);                            // 48: 36 Go / 12 No-Go
+    let centrosGo = [], centrosNoGo = [];
+    if (etapa === 2) {
+      const nGo = seq.filter(s => s === "go").length, nNo = seq.length - nGo;
+      centrosGo = embaralhar([...Array(nGo / 2).fill("verde"), ...Array(nGo / 2).fill("vermelho")]);
+      centrosNoGo = embaralhar([...Array(nNo / 2).fill("vermelho"), ...Array(nNo / 2).fill("verde")]);
+    }
+    let corrida = 0;
+    return seq.map(tipo => {
+      const e = { etapa, tipo, n_go_precedentes: corrida };
+      corrida = tipo === "go" ? corrida + 1 : 0;
+      if (etapa === 1) e.centro = tipo === "go" ? "verde" : "vermelho";
+      else { e.borda = tipo === "go" ? "verde" : "vermelho"; e.centro = tipo === "go" ? centrosGo.pop() : centrosNoGo.pop(); }
+      return e;
+    });
+  },
+  etapa34(etapa, treino) {
+    const lista = [];
+    if (treino) {
+      for (const tipo of embaralhar(["go", "go", "nogo", "nogo"])) {
+        const t = sorteio(1, 5), d = Math.random() < .5 ? 1 : -1;
+        const regra = tipo === "go" ? t : t + d;                 // contagem da cor da regra
+        const qv = etapa === 3 ? regra : 6 - regra;
+        lista.push({ etapa, tipo, alvo: t, ...fileira(qv), tipo_nogo: tipo === "nogo" && etapa === 4 ? "outro" : "" });
+      }
+      return lista;
+    }
+    const dist = embaralhar([...Array(7).fill(1), ...Array(7).fill(2)]);
+    const slotsNoGo = []; for (let t = 0; t <= 6; t++) slotsNoGo.push(t, t);
+    const persev = etapa === 4 ? new Set(embaralhar(slotsNoGo.map((t, i) => i).filter(i => slotsNoGo[i] !== 3)).slice(0, 7)) : new Set();
+    for (let t = 0; t <= 6; t++) for (let k = 0; k < 3; k++)
+      lista.push({ etapa, tipo: "go", alvo: t, ...fileira(etapa === 3 ? t : 6 - t), tipo_nogo: "" });
+    slotsNoGo.forEach((t, i) => {
+      if (etapa === 3) {
+        const d = dist.pop(), op = [t - d, t + d].filter(v => v >= 0 && v <= 6);
+        lista.push({ etapa, tipo: "nogo", alvo: t, ...fileira(op[sorteio(0, op.length - 1)]), tipo_nogo: "" });
+      } else if (persev.has(i)) {
+        lista.push({ etapa, tipo: "nogo", alvo: t, ...fileira(t), tipo_nogo: "perseveracao" });   // alvo = nº de verdes
+      } else {
+        const pref = dist.pop(), ops = [];
+        for (const d of [pref, 3 - pref]) for (const s of embaralhar([-1, 1])) {
+          const qverm = t + s * d;
+          if (qverm >= 0 && qverm <= 6 && 6 - qverm !== t) ops.push(qverm);
+        }
+        lista.push({ etapa, tipo: "nogo", alvo: t, ...fileira(6 - ops[0]), tipo_nogo: "outro" });
+      }
+    });
+    return embaralhar(lista);
+  },
+
+  /* ---------- Resposta ---------- */
+  /* Escuta espaço (computador) ou toque (celular/tablet) desde 'inicio' por 'duracaoMs'.
+     Se 'encerra' for verdadeiro, termina na primeira resposta. Retorna {tr_ms, modo} ou {tr_ms:null}. */
+  janela(inicio, duracaoMs, encerra) {
+    return new Promise(res => {
+      let r = null, timer;
+      const fechar = () => { document.removeEventListener("keydown", tecla); document.removeEventListener("pointerdown", toque); clearTimeout(timer); res(r || { tr_ms: null, modo: "" }); };
+      const marca = modo => { if (r) return; r = { tr_ms: Math.round((performance.now() - inicio) * 10) / 10, modo }; if (encerra) fechar(); };
+      const tecla = e => { if (e.repeat || e.code !== "Space") return; e.preventDefault(); marca("teclado"); };
+      const toque = e => { if (sessao.dispositivo === "computador") return; e.preventDefault(); marca("toque"); };
+      document.addEventListener("keydown", tecla); document.addEventListener("pointerdown", toque);
+      timer = setTimeout(fechar, Math.max(0, duracaoMs - (performance.now() - inicio)));
+    });
+  },
+  /* Conta espaços/toques fora da janela (antecipações). */
+  antecipar() {
+    let n = 0;
+    const f = e => { if (e.type === "keydown" ? (!e.repeat && e.code === "Space") : sessao.dispositivo !== "computador") n++; };
+    document.addEventListener("keydown", f); document.addEventListener("pointerdown", f);
+    return () => { document.removeEventListener("keydown", f); document.removeEventListener("pointerdown", f); return n; };
+  },
+
+  registrarEnsaio(e, r, antecipacoes, bloco, n, tipoEnsaio) {
+    const respondeu = r.tr_ms !== null, go = e.tipo === "go";
+    const correto = go === respondeu ? 1 : 0;
+    const regra = e.etapa === 3 ? e.qtd_verdes : e.qtd_vermelhos;
+    const descr = e.etapa === 1 ? `circulo ${e.centro}` : e.etapa === 2 ? `centro ${e.centro}, borda ${e.borda}` : `alvo ${e.alvo}, fileira ${e.digitos.join("")}`;
+    registrar({
+      modo_resposta: respondeu ? r.modo : "", bloco, tipo_ensaio: tipoEnsaio, ensaio_no_bloco: n,
+      condicao: e.etapa === 2 ? (e.centro === e.borda ? "congruente" : "incongruente") : e.tipo,
+      estimulo: descr, resposta: respondeu ? (r.modo === "teclado" ? "espaco" : "toque") : "nenhuma",
+      resposta_correta: go ? "responder" : "nao_responder", correto,
+      tr_ms: respondeu ? r.tr_ms : "", sem_resposta: respondeu ? 0 : 1, antecipacoes,
+      resposta_muito_rapida: respondeu && r.tr_ms < 150 ? 1 : 0
+    }, {
+      filtro_cor: "aprovado", etapa: e.etapa, tipo_estimulo: e.tipo,
+      cor_centro: e.etapa <= 2 ? e.centro : "", cor_borda: e.etapa === 2 ? e.borda : "",
+      numero_alvo: e.etapa >= 3 ? e.alvo : "", sequencia_digitos: e.etapa >= 3 ? e.digitos.join("") : "",
+      cores_digitos: e.etapa >= 3 ? e.cores.map(c => c === "verde" ? "V" : "R").join("") : "",
+      qtd_verdes: e.etapa >= 3 ? e.qtd_verdes : "", qtd_vermelhos: e.etapa >= 3 ? e.qtd_vermelhos : "",
+      distancia_alvo: e.etapa >= 3 ? Math.abs(e.alvo - regra) : "", tipo_nogo: e.etapa === 4 && !go ? e.tipo_nogo : "",
+      n_go_precedentes: e.etapa <= 2 ? e.n_go_precedentes : "",
+      erro_comissao: !go && respondeu ? 1 : 0, erro_omissao: go && !respondeu ? 1 : 0,
+      erro_perseveracao: e.tipo_nogo === "perseveracao" && respondeu ? 1 : 0
+    });
+    return correto;
+  },
+  async feedback(correto) {
+    palco(`<div class="feedback" style="color:${correto ? "var(--verde)" : "var(--vermelho)"}">${correto ? "Correto" : "Errado"}</div>`);
+    await esperar(700);
+  },
+
+  /* ---------- Blocos ---------- */
+  async bloco12(lista, bloco, tipoEnsaio) {
+    const fix = '<div class="fix-cinza">+</div>';
+    const p = palco(fix);
+    let ant = this.antecipar(); await esperar(sorteio(1000, 1500));
+    for (let i = 0; i < lista.length; i++) {
+      const e = lista[i], isi = sorteio(1000, 1500);
+      p.innerHTML = e.etapa === 1 ? circuloHTML(e.centro) : circuloHTML(e.centro, e.borda);
+      const inicio = await proximoQuadro();
+      const antecipacoes = ant();
+      const prom = this.janela(inicio, 400 + isi, false);
+      setTimeout(() => { p.innerHTML = fix; }, Math.max(0, 400 - (performance.now() - inicio)));
+      const r = await prom;
+      const c = this.registrarEnsaio(e, r, antecipacoes, bloco, i + 1, tipoEnsaio);
+      if (tipoEnsaio === "treino") { await this.feedback(c); palco(fix); await esperar(1000); }
+      ant = this.antecipar();
+    }
+    ant();
+  },
+  async bloco34(lista, bloco, tipoEnsaio) {
+    for (let i = 0; i < lista.length; i++) {
+      const e = lista[i];
+      const p = palco('<div class="fix-cinza">+</div>');
+      const ant = this.antecipar(); await esperar(sorteio(1000, 1500));
+      p.innerHTML = conjuntoHTML(e.alvo, e.digitos, e.cores);
+      const inicio = await proximoQuadro();
+      const antecipacoes = ant();
+      const r = await this.janela(inicio, 3000, true);
+      const c = this.registrarEnsaio(e, r, antecipacoes, bloco, i + 1, tipoEnsaio);
+      if (tipoEnsaio === "treino") await this.feedback(c);
+    }
+  },
+
+  /* ---------- Filtro de cores ---------- */
+  async filtroCores() {
+    await aviso("Antes de começar", "<p>Esta tarefa usa as cores verde e vermelho. Vamos conferir se você as distingue bem.</p><p>Vão aparecer 4 quadrados, um de cada vez. Para cada um, indique a cor.</p>", "Começar");
+    for (const cor of embaralhar(["verde", "verde", "vermelho", "vermelho"])) {
+      const p = palco(`<div class="filtro"><div class="quadrado" style="background:${hex(cor)}"></div>
+        <div class="acoes"><button class="btn" data-c="verde">Verde</button><button class="btn" data-c="vermelho">Vermelho</button></div></div>`);
+      const escolha = await new Promise(res => p.querySelectorAll("button").forEach(b => b.onclick = () => res(b.dataset.c)));
+      if (escolha !== cor) return false;
+    }
+    return true;
+  },
+
+  textosEtapa: {
+    1: { regra: "Pressione a barra de espaço (ou toque na tela) o mais rápido possível quando o círculo for <strong>verde</strong>. <strong>NÃO</strong> pressione quando o círculo for <strong>vermelho</strong>.",
+         ex: () => [[circuloHTML("verde", null, true), "verde → pressione"], [circuloHTML("vermelho", null, true), "vermelho → não pressione"]] },
+    2: { regra: "Agora o círculo tem uma borda. Pressione o mais rápido possível quando a <strong>borda</strong> for <strong>verde</strong>. <strong>NÃO</strong> pressione quando a <strong>borda</strong> for <strong>vermelha</strong>. Ignore a cor do centro.",
+         ex: () => [[circuloHTML("vermelho", "verde", true), "borda verde → pressione"], [circuloHTML("verde", "vermelho", true), "borda vermelha → não pressione"]] },
+    3: { regra: "Agora aparecem um número preto e uma fileira de 6 algarismos coloridos. Pressione o mais rápido possível quando o número preto for igual à <strong>quantidade de algarismos verdes</strong>. <strong>NÃO</strong> pressione quando não for igual. Conte quantos algarismos são verdes; não some os valores. Você tem até 3 segundos.",
+         ex: () => [[conjuntoHTML(4, [2,6,0,5,3,2], ["verde","verde","vermelho","verde","verde","vermelho"], true), "4 verdes → pressione"],
+                    [conjuntoHTML(3, [4,1,0,0,3,2], ["verde","verde","verde","vermelho","verde","vermelho"], true), "4 verdes, não 3 → não pressione"]] },
+    4: { regra: "<strong>A regra mudou: agora conte os vermelhos.</strong> Pressione o mais rápido possível quando o número preto for igual à <strong>quantidade de algarismos vermelhos</strong>. <strong>NÃO</strong> pressione quando não for igual. Você tem até 3 segundos.",
+         ex: () => [[conjuntoHTML(2, [1,1,4,1,4,1], ["verde","verde","verde","vermelho","verde","vermelho"], true), "2 vermelhos → pressione"],
+                    [conjuntoHTML(2, [1,1,4,1,4,1], ["verde","verde","verde","vermelho","verde","verde"], true), "1 vermelho, não 2 → não pressione"]] }
+  },
+  telaEtapa(n) {
+    const t = this.textosEtapa[n];
+    const ex = t.ex().map(([h, txt]) => `<div class="exemplo">${h}<div class="resp">${txt}</div></div>`).join("");
+    return aviso(`Etapa ${n} de 4`, `<p>${t.regra}</p><div class="exemplos">${ex}</div><p class="suave">Primeiro, algumas tentativas de treino com aviso de acerto.</p>`, "Começar o treino");
+  },
+
+  async executar() {
+    if (!(await this.filtroCores())) {
+      registrar({ bloco: "filtro_cor", tipo_ensaio: "", ensaio_global: "" }, { filtro_cor: "reprovado" });
+      this.debriefing = "<p>Obrigado! Esta tarefa depende da distinção entre verde e vermelho, por isso não poderá continuar.</p>";
+      return;
+    }
+    await aviso("Instruções", `<p>Nesta tarefa você vai responder o mais rápido possível a alguns estímulos e segurar a resposta diante de outros.</p>
+      <p>${sessao.dispositivo === "computador" ? "Responda com a <strong>barra de espaço</strong>." : "Responda <strong>tocando em qualquer ponto da tela</strong>."}</p>
+      <p>São 4 etapas, cada uma com uma regra. Antes de cada etapa você verá a regra e alguns exemplos.</p>`, "Continuar");
+    for (const n of [1, 2, 3, 4]) {
+      await this.telaEtapa(n);
+      const bloco = `etapa_${n}`;
+      if (n <= 2) await this.bloco12(this.etapa12(n, true), bloco, "treino");
+      else await this.bloco34(this.etapa34(n, true), bloco, "treino");
+      await aviso("O treino acabou", "<p>Agora começa para valer. Não haverá mais aviso de acerto ou erro.</p>", "Começar");
+      if (n <= 2) await this.bloco12(this.etapa12(n, false), bloco, "experimental");
+      else await this.bloco34(this.etapa34(n, false), bloco, "experimental");
+    }
+  }
+};
+
+</script>
+</body>
+</html>

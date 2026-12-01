@@ -63,3 +63,10 @@ Falta (professor): planilha + URL; teste real; várias contas; celular.
 
 Simulação automática: 108 linhas (3 × 4 treino + 3 × 32); composição por etapa e tipo conforme a spec (etapa 3 sem G+L+, 16 G−L−); ordem das etapas 1–2 sorteada e registrada; exposição medida de 198–200 ms; gabarito B/N conferido em todas as linhas; estouro de 2 s registrado; bloqueio em celular confirmado; sem erros de JavaScript.
 Falta (professor): planilha + URL; teste real; várias contas.
+
+---
+
+## Tarefa: 03-funcoes-executivas — versão 1.0 — gerada por Claude (01/12) — revisada por ____
+
+Simulação automática (intervalos encurtados só no teste): 198 linhas (20 treino + 178 experimentais: 60/48/35/35); Go/No-Go 45/15, 36/12, 21/14, 21/14; nenhum No-Go seguido; corridas de Go de 1 a 7 antes dos No-Go; etapa 2 com 18+18 Go e 6+6 No-Go; etapas 3–4 com 5 ensaios por alvo (0–6), distâncias ±1/±2 equilibradas (7+7) na etapa 3, 7 No-Go de perseveração + 7 "outros" na etapa 4; regra de cada ensaio, cores, `correto`, comissão/omissão/perseveração conferidos; filtro de cores: aprovado em todas as linhas e caminho de reprovação (1 linha, `filtro_cor = reprovado`) testado no celular; sem erros de JavaScript.
+Falta (professor): planilha + URL; teste real; cronometrar a sessão (estimativa ~12 min); legibilidade do verde nos algarismos; celular.
