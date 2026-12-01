@@ -1,60 +1,195 @@
 # 02 — Atenção: Teste de Stroop (cor da fonte)
 
 - **Slug:** `atencao_stroop`
+- **Versão da especificação:** 2 (30/11/2026–01/12/2026). A versão 1 era a proposta normalizada do grupo, com pendências.
+- **Versão da tarefa:** `1.0` (valor gravado na coluna `versao`)
 - **Grupo:** nomes dos integrantes não são publicados neste repositório (constam no projeto do professor).
-- **Arquivos de origem:** `Atenção.pdf` (fundamentação + ficha técnica + ficha de hipóteses)
-- **Situação:** paradigma claro, mas a configuração das respostas (7 cores × 4 botões) precisa ser fechada antes de gerar.
+- **Arquivos de origem:** `Atenção.pdf` (fundamentação + ficha técnica + ficha de hipóteses); `ESPECIFICACAO.md` (v1); decisões do professor em 30/11/2026.
+- **Situação:** PRONTA_PARA_GERAR; tarefa já **GERADA** (`tarefas/02-atencao/index.html`, v1.0), aguardando validação pelo checklist.
 
-Legenda: **[DECIDIDO]** / **[SUGERIDO]** / **[PENDENTE]** (ver AGENTS.md).
+Legenda: **[DECIDIDO]** = definido pelo professor ou já fixado na base técnica; **[SUGERIDO]** = proposta que aguarda aceite; **[PENDENTE]** = falta definir (ver AGENTS.md).
 
 ## 1. Resumo
 
-Uma palavra (nome de cor ou "XXXXX") aparece escrita numa cor; o participante indica a **cor da fonte**, ignorando o significado.
+Uma palavra (nome de cor ou "XXXX") aparece escrita numa cor; o participante indica a **cor da fonte**, ignorando o significado. O paradigma é o Teste de Stroop (Stroop, 1935), usado para investigar atenção seletiva e controle inibitório por meio da interferência entre informações conflitantes. [DECIDIDO]
+
+Fundamentação do grupo (resumo): a atenção seleciona parte da informação disponível porque os recursos mentais são limitados; no Stroop, a leitura da palavra é relativamente automática e interfere na identificação da cor quando os dois conflitam (por exemplo, "AZUL" escrita em vermelho), exigindo inibição da resposta automática em favor da resposta controlada.
+
+Referências citadas pelo grupo:
+- Dalgalarrondo, P. (2019). *Psicopatologia e semiologia dos transtornos mentais* (3ª ed.). Artmed.
+- Sternberg, R. J. (2010). *Psicologia cognitiva* (A. M. Dalle Luche & R. Galman, Trads.; 5ª ed.). Cengage Learning. (Obra original publicada em 2009).
+- Artigo indicado na ficha técnica: https://editorarevistas.mackenzie.br/ptp/article/view/14766
 
 ## 2. Desenho [DECIDIDO]
 
-`condicao` (intra): congruente / incongruente / neutra.
+- `condicao` (intra-participante): **congruente / incongruente / neutra**.
+- Todos os participantes passam pelas três condições, misturadas em ordem aleatória, em um único bloco experimental precedido por um bloco de treino.
 
 ## 3. Ensaios
 
-- Grupo: 3 treino + 15 experimentais (5 por condição).
-- **[SUGERIDO]** 6 treino (com feedback) + 36 experimentais (12 por condição), em ordem aleatória, sem repetir a mesma cor de fonte em dois ensaios seguidos. Ver P2.
+- Proposta original do grupo: 3 treino + 15 experimentais (5 por condição). Substituída. [DECIDIDO 30/11]
+- **[DECIDIDO 30/11]** **6 ensaios de treino** (2 por condição, com feedback) + **36 ensaios experimentais** (12 por condição).
+- **[DECIDIDO 30/11]** Ordem aleatória, **sem repetir a mesma cor de fonte em dois ensaios seguidos** (valendo dentro do treino e dentro do bloco experimental).
+- **[DECIDIDO 30/11]** Um único bloco experimental (nome do bloco: `principal`); o treino tem o bloco `treino`.
+- Duração estimada: o grupo previa 3 a 4 minutos (3 treino + 15 experimentais, incluindo leitura das instruções). Com 6 + 36 ensaios, estimativa de cerca de 3 minutos no total, incluindo as telas de instrução. **[SUGERIDO]** (confirmar medindo na validação).
 
 ## 4. Estímulos
 
-- Grupo: 7 cores (vermelho, azul, verde, amarelo, roxo, laranja, rosa).
-- **[SUGERIDO]** 4 cores: VERMELHO `#D62828`, AZUL `#1D4ED8`, VERDE `#15803D`, AMARELO `#EAB308`. Ver P1.
-- Congruente: palavra = cor da fonte. Incongruente: palavra ≠ cor da fonte (com 4 cores, cada palavra aparece com as outras 3 cores de fonte → 12 combinações, cada uma 1 vez). Neutra: "XXXX" em cada cor, 3 vezes.
-- Palavra centralizada, maiúsculas, 56 px, fundo cinza-claro `#F2F2F2` **[SUGERIDO]**.
+- Proposta original do grupo: 7 cores (vermelho, azul, verde, amarelo, roxo, laranja, rosa), palavras = nomes dessas mesmas cores. Substituída. [DECIDIDO 30/11]
+- **[DECIDIDO 30/11]** **4 cores**, com os valores abaixo (a mesma lista vale para a cor da fonte e para os botões de resposta):
 
-## 5. Sequência do ensaio [SUGERIDO]
+| Cor | Palavra exibida | Valor hexadecimal | Posição do botão | Tecla (computador) |
+|---|---|---|---|---|
+| vermelho | VERMELHO | `#D62828` | 1 (mais à esquerda) | D |
+| azul | AZUL | `#1D4ED8` | 2 | F |
+| verde | VERDE | `#15803D` | 3 | J |
+| amarelo | AMARELO | `#EAB308` | 4 (mais à direita) | K |
 
-Fixação 500 ms → palavra até a resposta, com limite de 3000 ms → intervalo 500 ms.
+- **Condição congruente** [DECIDIDO 30/11]: palavra = cor da fonte. 4 combinações possíveis: VERMELHO em vermelho, AZUL em azul, VERDE em verde, AMARELO em amarelo. No bloco experimental, cada uma aparece **3 vezes** (4 × 3 = 12).
+- **Condição incongruente** [DECIDIDO 30/11]: palavra ≠ cor da fonte. Com 4 cores, cada palavra aparece com as outras 3 cores de fonte → **12 combinações, cada uma 1 vez** no bloco experimental:
+  1. VERMELHO em azul
+  2. VERMELHO em verde
+  3. VERMELHO em amarelo
+  4. AZUL em vermelho
+  5. AZUL em verde
+  6. AZUL em amarelo
+  7. VERDE em vermelho
+  8. VERDE em azul
+  9. VERDE em amarelo
+  10. AMARELO em vermelho
+  11. AMARELO em azul
+  12. AMARELO em verde
+- **Condição neutra** [DECIDIDO 30/11]: a sequência **"XXXX"** (sem significado de cor), em cada uma das 4 cores, **3 vezes cada** (4 × 3 = 12). (A ficha do grupo escreve "XXXXX"; foi padronizada em 4 caracteres.)
+- **Treino** [DECIDIDO 30/11]: 2 ensaios por condição, sorteados entre as combinações acima, sem repetir a cor de fonte em ensaios seguidos.
+- Apresentação: palavra centralizada, maiúsculas, **56 px**, fundo cinza-claro `#F2F2F2`. [DECIDIDO 30/11] (Em telas muito estreitas, até 380 px de largura, a fonte reduz para 48 px — ajuste de layout. **[SUGERIDO]**)
 
-## 6. Resposta
+## 5. Sequência do ensaio [DECIDIDO 30/11]
 
-- Grupo: clicar em um de 4 quadrados coloridos abaixo da palavra.
-- **[SUGERIDO]** 4 quadrados coloridos **em posição fixa** durante toda a tarefa (sem rótulo escrito), com teclas **D F J K** da esquerda para a direita em computador; clique/toque também aceito.
+1. Intervalo entre ensaios: **500 ms** (tela em branco, botões visíveis).
+2. Cruz de fixação "+": **500 ms**.
+3. Palavra exibida até a resposta, com **limite de 3000 ms**.
+4. Se estourar o limite: `sem_resposta = 1`, `tr_ms` vazio.
+5. **Feedback somente no treino**: "Correto", "Errado" ou "Muito lento" (se estourou o limite), exibido por **800 ms** **[SUGERIDO]** (a duração do feedback não estava definida; as mensagens e a regra "só no treino" são [DECIDIDO 30/11]). Não há feedback no bloco experimental.
+6. Medida do tempo: `performance.now()`; apresentação sincronizada com `requestAnimationFrame`; TR contado do primeiro quadro em que a palavra aparece até o evento de resposta, em ms, arredondado a 1 casa. Teclas com `event.repeat` ignoradas. Teclas/toques antes da palavra contam como `antecipacoes` (inclui o intervalo e a fixação que precedem o ensaio). `resposta_muito_rapida` = TR < 150 ms (só sinaliza). [DECIDIDO — base técnica]
 
-## 7. Instruções ao participante (base do grupo, ajustada ao [SUGERIDO])
+## 6. Resposta [DECIDIDO 30/11]
+
+- **4 quadrados coloridos em posição fixa** durante toda a tarefa (do treino ao fim), abaixo da palavra, **sem rótulo escrito de cor**, na ordem vermelho, azul, verde, amarelo (esquerda → direita).
+- Computador: teclas **D F J K** correspondem aos quadrados da esquerda para a direita; clique do mouse também é aceito. Uma letra pequena (D, F, J, K) aparece sob cada quadrado em computador.
+- Celular/tablet: toque nos quadrados; letras das teclas não são exibidas.
+- Botões de resposta com no mínimo 48 px (76 px na versão atual; 64 px em telas muito estreitas). Layout em pé.
+- `modo_resposta` gravado por ensaio: `teclado`, `mouse` ou `toque`.
+
+## 7. Instruções ao participante (textos completos)
+
+**Tela 1 — Boas-vindas e consentimento** [DECIDIDO — texto padrão da base; redação desta tarefa **[SUGERIDO]**]
+
+> **Atenção: tarefa de cores e palavras**
+> Esta é uma atividade da disciplina de Psicologia Cognitiva (UFRN). Ela tem finalidade **exclusivamente educacional**.
+> Sua participação é **anônima**: não pedimos nome, e-mail, matrícula nem qualquer dado que identifique você. Guardamos apenas algumas informações gerais (como idade e escolaridade) e o seu desempenho na tarefa.
+> Você pode **desistir a qualquer momento**, bastando fechar esta página. Não existe resposta certa ou errada sobre você: o que interessa é como as pessoas, em geral, respondem à tarefa.
+> A tarefa dura cerca de 3 minutos.
+> [Botão] Concordo e quero participar
+
+**Tela 2 — Sobre você** (sociodemográficos; todos obrigatórios) [DECIDIDO — base técnica, campos do Cronoscópio]
+
+- Sexo: feminino / masculino / outro / prefiro não informar.
+- Idade (em anos): número inteiro entre 16 e 100.
+- Escolaridade (7 categorias): Ensino Fundamental incompleto; Ensino Fundamental completo; Ensino Médio incompleto; Ensino Médio completo; Ensino Superior incompleto; Ensino Superior completo; Pós-graduação. **[SUGERIDO]** (rótulos montados a partir da descrição do Cronoscópio, "do Ensino Fundamental incompleto à Pós-graduação"; conferir com a redação exata usada no Cronoscópio).
+- Área do curso: Humanas / Exatas e Tecnologia / Biociências / Outra / Não se aplica.
+- Joga algum jogo digital pelo menos 1 vez por semana? sim / não.
+- Mensagens de erro: "Preencha todos os campos." e "Informe uma idade válida, entre 16 e 100 anos."
+
+**Tela 3 — Instruções** [DECIDIDO 30/11] (base do grupo, ajustada às decisões de 30/11)
 
 > "Na tela aparecerá uma palavra escrita em uma determinada cor. Sua tarefa é identificar a COR DA LETRA, ignorando o significado da palavra. Abaixo da palavra há 4 quadrados coloridos, sempre na mesma posição. Escolha o quadrado da cor em que a palavra está escrita (teclas D, F, J, K ou clique/toque), o mais rápido que puder, sem errar."
 
-## 8. Registro (colunas extras)
+Aviso de daltonismo (P4) [DECIDIDO 30/11]:
 
-`palavra`, `cor_fonte`, `posicao_correta` (1–4).
-Colunas comuns: `condicao` = congruente/incongruente/neutra; `resposta` = cor escolhida; `resposta_correta` = cor da fonte.
+> "Se você tem dificuldade para distinguir cores, esta tarefa pode não ser adequada."
+
+Linhas auxiliares nessa tela **[SUGERIDO]**:
+- Computador: "Use as teclas D, F, J e K (da esquerda para a direita) ou clique nos quadrados."
+- Celular/tablet: "Toque no quadrado da cor escolhida."
+- "Primeiro faremos um treino curto, com aviso de acerto e erro." Botão: "Começar o treino".
+
+Texto original da ficha do grupo (mantido para registro): "Na tela aparecerá uma palavra escrita em uma determinada cor. Sua tarefa será identificar a cor da letra, ignorando o significado da palavra. Em baixo da palavra, haverá 4 quadrados com 4 opções de cores e você deve selecionar a cor correspondente a coloração da palavra no menor tempo possível."
+
+**Tela de transição treino → bloco principal** [DECIDIDO — base técnica; redação **[SUGERIDO]**]
+
+> **O treino acabou**
+> Agora começa para valer. A partir daqui você **não receberá mais aviso** de acerto ou erro.
+> Lembre-se: escolha a cor da **letra**, o mais rápido que puder, sem errar.
+> [Botão] Começar
+
+**Tela de envio** [DECIDIDO — base técnica]: "Enviando seus dados… Aguarde um instante e não feche esta página."
+Se o envio falhar **[SUGERIDO]**: "Não foi possível enviar agora. Verifique sua conexão e tente de novo. Se não der certo, baixe seus dados e envie ao professor." Botões: "Tentar enviar de novo" e "Baixar meus dados (.json)".
+
+**Encerramento** [SUGERIDO]: "Muito obrigado! Seus dados foram enviados. Você já pode fechar esta página." Apenas agradecimento: a spec não pede debriefing nem resumo de desempenho. Os objetivos e a hipótese não são exibidos ao participante.
+
+**Dispositivo**: tarefa utilizável em computador, celular e tablet (sem bloqueio por dispositivo). [DECIDIDO — a spec não restringe]
+
+## 8. Registro (colunas)
+
+Colunas comuns, nesta ordem [DECIDIDO — base técnica]: `id_sessao`, `data_hora`, `tarefa` (= `atencao_stroop`), `versao` (= `1.0`), `sexo`, `idade`, `escolaridade`, `area_curso`, `joga_videogame`, `dispositivo`, `modo_resposta`, `bloco` (`treino` ou `principal`), `tipo_ensaio` (`treino` ou `experimental`), `ensaio_no_bloco`, `ensaio_global` (conta o treino também), `condicao` (`congruente` / `incongruente` / `neutra`), `estimulo`, `resposta`, `resposta_correta`, `correto`, `tr_ms`, `sem_resposta`, `antecipacoes`, `resposta_muito_rapida`.
+
+Colunas extras [DECIDIDO]: `palavra`, `cor_fonte`, `posicao_correta` (1–4).
+
+Preenchimento específico [DECIDIDO 30/11, salvo indicação]:
+- `estimulo`: texto no formato "AZUL em vermelho" / "XXXX em verde".
+- `resposta`: nome da cor escolhida (vermelho, azul, verde, amarelo); vazio se não houve resposta.
+- `resposta_correta`: nome da cor da fonte.
+- `palavra`: palavra exibida (VERMELHO, AZUL, VERDE, AMARELO ou XXXX). `cor_fonte`: nome da cor da fonte. `posicao_correta`: 1 = vermelho, 2 = azul, 3 = verde, 4 = amarelo.
+- `correto`: 1 se a cor escolhida = cor da fonte; 0 se errou. **[SUGERIDO]** Em caso de estouro do limite (`sem_resposta = 1`), `correto = 0` e `tr_ms` vazio (a base admite também deixar `correto` vazio; a análise pode excluir os timeouts pela coluna `sem_resposta`).
+- Ensaios de treino também são enviados (`tipo_ensaio = treino`); a análise os exclui.
+
+Envio [DECIDIDO — base técnica, 27/11]: Google Sheets + Apps Script, uma planilha/aba por tarefa (aba `atencao_stroop`); `fetch` com `mode: "no-cors"`; envio único ao final; fallback com "Tentar enviar de novo" e "Baixar meus dados (.json)". A constante `URL_APPS_SCRIPT` no topo do arquivo ainda está como placeholder. **[PENDENTE]** — o professor publica o script e informa a URL.
 
 ## 9. Hipóteses e análise prevista
 
-- **H:** TR maior e mais erros na condição incongruente do que nas condições congruente e neutra. Análise: TR médio (só acertos) e acurácia por participante × condição → ANOVA de medidas repetidas ou Friedman + post-hoc; efeito Stroop = incongruente − congruente (e − neutra).
+**Ficha de hipóteses do grupo [DECIDIDO]:**
+- **H:** os participantes apresentarão maior tempo de reação e maior quantidade de erros na condição incongruente do Teste de Stroop, em comparação às condições congruente e neutra.
+- **Fundamentação (grupo):** na condição incongruente, o participante precisa identificar a cor da fonte enquanto ignora o significado da palavra, que traz informação conflitante. Como a leitura é relativamente automática, ela pode interferir na identificação da cor, exigindo mais atenção seletiva e controle inibitório; espera-se, portanto, TR maior e mais erros nessa condição. Nas condições congruente e neutra não há esse conflito, o que tende a facilitar a execução.
+
+**Medidas registradas (ficha do grupo):** tempo de reação em ms; acurácia (quantidade e porcentagem de respostas corretas e incorretas); taxa de erros por condição; efeito Stroop = diferença de TR e/ou da taxa de erros entre incongruente e congruente.
+
+**Análise prevista [DECIDIDO]:** TR médio (só acertos) e acurácia por participante × condição → ANOVA de medidas repetidas (com checagem de normalidade e de esfericidade) ou Friedman + post-hoc se os pressupostos não forem atendidos; efeito Stroop = incongruente − congruente (e incongruente − neutra). Exclui-se o treino. Tamanho de efeito reportado junto.
 
 ## 10. Pendências
 
-| # | Tipo | Problema | Sugestão padrão |
-|---|---|---|---|
-| P1 | **bloqueante** | 7 cores e só 4 opções de resposta: não está definido quais 4 aparecem em cada ensaio. Se a palavra lida (ex.: "AZUL") não estiver entre as opções, a resposta que compete com a correta não está disponível, e boa parte da interferência some. Além disso, opções que mudam de lugar a cada ensaio acrescentam uma busca visual ao TR. | Usar 4 cores e 4 botões fixos (assim toda palavra incongruente é uma opção concorrente). Roxo/rosa/laranja também se confundem com vermelho em várias telas. |
-| P2 | decisão do professor | 5 ensaios por condição dá médias individuais pouco estáveis (o mesmo problema discutido no Cronoscópio). | 12 por condição (36 no total, ~2,5 min). |
-| P3 | menor | Treino sem feedback definido; fixação, intervalo e limite de tempo não definidos. | Valores da seção 5; feedback "Correto/Errado" só no treino. |
-| P4 | menor | Vermelho/verde é problemático para daltonismo. | Mencionar na instrução: "se você tem dificuldade para distinguir cores, esta tarefa pode não ser adequada". Sem perguntar diagnóstico. |
-| P5 | verificar | Um mesmo nome aparece na lista de integrantes de dois grupos (Atenção e Pensamento). | Confirmar com a turma. |
+| # | Tipo | Problema | Situação | Como foi resolvida / o que falta |
+|---|---|---|---|---|
+| P1 | bloqueante | 7 cores e só 4 opções de resposta: não estava definido quais 4 apareciam em cada ensaio; se a palavra lida não estivesse entre as opções, a interferência sumia; opções que mudam de lugar acrescentam busca visual ao TR. | **resolvida (30/11)** | Professor aceitou 4 cores (vermelho, azul, verde, amarelo) e 4 botões fixos; toda palavra incongruente é uma opção concorrente. |
+| P2 | decisão do professor | 5 ensaios por condição dão médias individuais pouco estáveis. | **resolvida (30/11)** | 12 ensaios por condição (36 no total) + 6 de treino. |
+| P3 | menor | Treino sem feedback definido; fixação, intervalo e limite de tempo não definidos. | **resolvida (30/11)** | Fixação 500 ms, intervalo 500 ms, limite 3000 ms; feedback "Correto/Errado" só no treino. (A duração do feedback, 800 ms, foi escolhida na geração e consta como [SUGERIDO].) |
+| P4 | menor | Vermelho/verde é problemático para daltonismo. | **resolvida (30/11)** | Aviso na instrução: "Se você tem dificuldade para distinguir cores, esta tarefa pode não ser adequada." Sem perguntar diagnóstico. |
+| P5 | verificar | Um mesmo nome aparecia também no grupo de Pensamento. | **resolvida (30/11)** | Professor confirmou a qual grupo a pessoa pertence; lista corrigida. |
+
+Itens novos, decorrentes da geração:
+
+| # | Tipo | Item | Situação | O que falta |
+|---|---|---|---|---|
+| P6 | bloqueante para a coleta | URL do Apps Script (`URL_APPS_SCRIPT`). | **em aberto** | Professor publicar o script e informar a URL; testar com várias contas Google e em janela anônima. |
+| P7 | menor | Rótulos das 7 categorias de escolaridade. | **em aberto** | Conferir com a redação do Cronoscópio e aceitar ou corrigir. |
+| P8 | menor | Duração do feedback (800 ms), `correto = 0` em timeout, consentimento redigido para esta tarefa, mensagens de erro de envio, encerramento sem debriefing. | **em aberto** (marcados [SUGERIDO]) | Professor aceitar ou ajustar. |
+
+## 11. Histórico de alterações
+
+**v2 (01/12/2026) em relação à v1 (proposta normalizada):**
+1. Todos os itens [SUGERIDO] da v1 passaram a [DECIDIDO 30/11]: 4 cores com os hex indicados; 6 treino + 36 experimentais (12 por condição); ordem aleatória sem repetir cor de fonte; fundo `#F2F2F2`, palavra 56 px; sequência fixação 500 ms → palavra (limite 3000 ms) → intervalo 500 ms; 4 quadrados fixos sem rótulo, teclas D F J K, clique/toque aceitos.
+2. P1–P4 marcadas como resolvidas pelo professor em 30/11; P5 resolvida (nome repetido corrigido) e a lista de nomes retirada da ficha pública.
+3. Condição neutra padronizada como "XXXX" (a ficha do grupo escreve "XXXXX"); o grupo previa 7 cores, agora 4.
+4. Instrução ao participante: texto da v1 mantido e acrescentado o aviso de dificuldade com cores (P4).
+5. Incluídos por extenso: lista das 12 combinações incongruentes, tabela cor → hex → botão → tecla, textos de todas as telas, categorias sociodemográficas, regras de preenchimento das colunas, referências do grupo, ficha de hipóteses e medidas.
+6. Registro: definidos `estimulo` ("AZUL em vermelho"), `resposta`, `bloco` (`treino`/`principal`), `modo_resposta` por ensaio e tratamento de timeout.
+7. Tarefa gerada (v1.0, `tarefas/02-atencao/index.html`); incluídas as pendências P6–P8 e a análise prevista com checagem de pressupostos.
+8. Duração estimada revista de 3–4 min (proposta do grupo) para cerca de 3 min com 42 ensaios, a confirmar na validação.
+
+## 12. Arquivos complementares
+
+Não há áudios nem imagens. Arquivos relacionados:
+- `Atenção.pdf` — fundamentação, ficha técnica e ficha de hipóteses do grupo (origem).
+- `tarefas/02-atencao/index.html` — tarefa gerada (v1.0).
+- `checklist/VALIDACAO-02-atencao.md` — bloco do checklist para validação.
+- `STATUS-02-atencao.md` — linha para o `STATUS.md` (status GERADA).
+- `specs/02-atencao.md` — spec intermediária (30/11), substituída por este arquivo.
