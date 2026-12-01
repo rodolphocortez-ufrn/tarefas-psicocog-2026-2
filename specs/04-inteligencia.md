@@ -188,3 +188,31 @@ Colunas comuns conforme `BASE-TECNICA.md`, com estas definições nesta tarefa:
 
 - `Inteligência.pdf`, arquivo original do grupo (7 páginas). Todo o conteúdo relevante foi transcrito acima; o PDF não contém imagens, áudios ou itens adicionais além dos dois exemplos da seção 4.3.
 - Nenhum outro arquivo (áudio, imagem, planilha) foi enviado até agora. A tabela de itens (P1) deverá chegar como planilha ou texto e ser copiada para a seção 4.6.
+
+
+---
+
+## Adendo 01/12/2026 — versão de PILOTO gerada
+
+Decisão do professor: gerar a tarefa com itens propostos neste projeto (não do grupo) para pilotar. Itens P5–P7 usados com os valores [SUGERIDO] (instrução com "Avançar", `tr_ms` = última seleção, teclas 1/2/3 + Enter, duração "5 a 7 minutos"). Versão gravada: `1.0-piloto`. O grupo pode trocar os itens editando só o objeto `ITENS` no topo do bloco TAREFA.
+
+| id | condição | A | B | C | correta | distrator 1 | distrator 2 |
+|---|---|---|---|---|---|---|---|
+| T1 (treino) | baixa | DIA | CLARO | NOITE | Escuro | Cantar | Pular |
+| T2 (treino) | alta | RIO | MAR | ESTRADA | Cidade | Carro | Asfalto |
+| B1 | baixa | GATO | MIAR | CÃO | Latir | Piar | Zurrar |
+| B2 | baixa | QUENTE | FRIO | ALTO | Baixo | Largo | Fino |
+| B3 | baixa | PÃO | PADARIA | CARNE | Açougue | Farmácia | Livraria |
+| B4 | baixa | PÁSSARO | VOAR | PEIXE | Nadar | Correr | Pular |
+| B5 | baixa | CANETA | ESCREVER | TESOURA | Cortar | Pintar | Varrer |
+| B6 | baixa | OLHO | VER | OUVIDO | Ouvir | Cheirar | Provar |
+| B7 | baixa | VERÃO | CALOR | INVERNO | Frio | Areia | Festa |
+| A1 | alta | SEMENTE | ÁRVORE | OVO | Galinha | Casca | Omelete |
+| A2 | alta | LIVRO | BIBLIOTECA | QUADRO | Museu | Pintura | Moldura |
+| A3 | alta | PÁGINA | LIVRO | TIJOLO | Parede | Barro | Pedreiro |
+| A4 | alta | FOLHA | ÁRVORE | PENA | Pássaro | Travesseiro | Caneta |
+| A5 | alta | CHAVE | PORTA | SENHA | Computador | Número | Segredo |
+| A6 | alta | GOTA | OCEANO | GRÃO | Deserto | Arroz | Feijão |
+| A7 | alta | CÉREBRO | PENSAR | CORAÇÃO | Bombear | Amor | Paixão |
+
+Cuidados para a análise do piloto: (1) nenhum item passou pelo pré-teste de associação livre; (2) em A1, "galinha" pode ser associado dominante de "ovo", o que contraria o critério da alta complexidade; (3) nos itens de baixa, os distratores são da mesma categoria da resposta (sons, lugares, ações), e não "sem relação nenhuma", para que acertar exija aplicar a relação e não só reconhecer a palavra.

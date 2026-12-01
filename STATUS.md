@@ -8,7 +8,7 @@ Quem gera: `Claude` (aqui) ou `Codex`. Uma tarefa por vez, uma pessoa/ferramenta
 | 0 | Núcleo: `apps-script.gs` + `_referencia` | VALIDADA | envio real confirmado em 01/12; falta teste com várias contas e celular | Claude | Rodolpho | — | Passo 0, antes de tudo |
 | 01 | Pensamento — enquadramento | EM_REVISAO | nenhum (spec v2, 01/12) | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/01-pensamento/ | Vira a `_referencia` |
 | 02 | Atenção — Stroop | EM_REVISAO | URL colada (01/12); falta teste real | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/02-atencao/ | |
-| 04 | Inteligência — analogias | A_CORRIGIR | P1: faltam os 16 itens; P5–P7 aguardam aceite | Codex | Claude | — | Gera assim que chegarem os itens |
+| 04 | Inteligência — analogias | EM_REVISAO | PILOTO com itens propostos pelo professor (01/12); URL colada; falta teste real | Codex | Claude | — | Gera assim que chegarem os itens |
 | 07 | Percepção — Navon | EM_REVISAO | URL colada (01/12); falta teste real | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/07-percepcao/ | |
 | 03 | Funções executivas — Go/No-Go | EM_REVISAO | URL colada (01/12); falta teste real | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/03-funcoes-executivas/ | |
 | 06 | Memória — fluência | EM_REVISAO | URL colada (01/12); falta teste real | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/06-memoria/ | Lógica de texto livre: mais delicada |
