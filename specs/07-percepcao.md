@@ -57,7 +57,7 @@ Tecla **B** = há H ou O (no nível pedido); **N** = não há. Em toque: dois bo
 
 ## 9. Hipóteses e análise prevista
 
-- **Grupo:** nomes dos integrantes não são publicados neste repositório (constam no projeto do professor).
+- **Hipótese do grupo:** quando o alvo está **só no nível global**, TR menor e mais acertos do que quando está **só no nível local**. Teste direto na etapa 3: G+L− vs G−L+ (pareado).
 - Complementares (fundamentação cita): etapa global vs etapa local (precedência global); interferência assimétrica (na etapa local, G+L− deve atrapalhar mais do que G−L+ na etapa global).
 
 ## 10. Pendências
