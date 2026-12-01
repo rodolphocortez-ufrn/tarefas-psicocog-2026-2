@@ -385,3 +385,17 @@ Não cabem no Markdown; ficam fora desta especificação:
 
 **A produzir (P10)**
 - 30 áudios finais (seção 4.10), a partir das gravações finais do grupo.
+
+
+---
+
+## Adendo 01/12/2026 — PILOTO publicado (versão `0.9-piloto`)
+
+Decisão do professor: pilotar com os estímulos de teste já validados do Radical 1 (gravação do iPhone).
+
+- Checagem de áudio com um bipe gerado pelo navegador (o áudio de checagem gravado ainda não existe).
+- Sem item de treino (gravação ainda não existe).
+- **Um item crítico por participante**, sorteado entre 4 (coluna `lista`): 1 = ruído/bar, 2 = ruído/mar, 3 = ruído/par, 4 = silêncio/bar. Entre-sujeitos no piloto, porque há um só radical.
+- Pergunta "notou algum som faltando?" logo após o item crítico; a resposta é repetida em todas as linhas.
+- Depois, 2 controles: frase com "o ar" natural (contexto bar) e frase com "o bar" completo, para checar inteligibilidade. Vêm depois do crítico para não contaminá-lo.
+- Áudios convertidos de WAV para MP3 (mono, 48 kHz, 160 kbps) e embutidos no HTML; o nível do ruído na janela de 120 ms foi conferido após a conversão (−23,6 dBFS no MP3 contra −23,0 dBFS no WAV).
