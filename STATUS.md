@@ -7,7 +7,7 @@ Quem gera: `Claude` (aqui) ou `Codex`. Uma tarefa por vez, uma pessoa/ferramenta
 |---|---|---|---|---|---|---|---|
 | 0 | Núcleo: `apps-script.gs` + `_referencia` | VALIDADA | envio real confirmado em 01/12; falta teste com várias contas e celular | Claude | Rodolpho | — | Passo 0, antes de tudo |
 | 01 | Pensamento — enquadramento | EM_REVISAO | nenhum (spec v2, 01/12) | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/01-pensamento/ | Vira a `_referencia` |
-| 02 | Atenção — Stroop | PRONTA_PARA_GERAR | nenhum bloqueante (spec v2) | Codex | Claude | — | |
+| 02 | Atenção — Stroop | GERADA | falta planilha + URL | Claude | Rodolpho | — | |
 | 04 | Inteligência — analogias | A_CORRIGIR | P1: faltam os 16 itens; P5–P7 aguardam aceite | Codex | Claude | — | Gera assim que chegarem os itens |
 | 07 | Percepção — Navon | PRONTA_PARA_GERAR | nenhum bloqueante (spec v2) | Codex | Claude | — | |
 | 03 | Funções executivas — Go/No-Go | PRONTA_PARA_GERAR | nenhum bloqueante (spec v2) | Codex | Claude | — | |

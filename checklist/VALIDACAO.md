@@ -49,3 +49,10 @@ Falta (professor):
 - [ ] Teste com 2+ contas Google logadas e em janela anônima
 - [ ] Celular (Android e/ou iPhone)
 - [ ] Fallback de envio (desligar a rede antes do fim)
+
+---
+
+## Tarefa: 02-atencao — versão 1.0 — gerada por Claude (01/12) — revisada por ____
+
+Simulação automática: 42 linhas (6 treino, 12 por condição); 12 incongruentes distintas; nenhuma cor de fonte repetida em ensaios seguidos; estouro de 3 s registrado (`sem_resposta = 1`, `correto = 0`); teclas D/F/J/K e clique conferidos; sem erros de JavaScript.
+Falta (professor): planilha + URL; teste real; várias contas; celular.

@@ -54,7 +54,7 @@
 <!-- ===== NÚCLEO COMUM: telas fixas ===== -->
 <section class="tela ativa" id="t-consentimento"><div class="cartao">
   <h1>Atividade de Psicologia Cognitiva — UFRN</h1>
-  <p>Você está sendo convidado(a) a participar de uma atividade da disciplina de Psicologia Cognitiva do Departamento de Psicologia da UFRN. A atividade leva poucos minutos.</p>
+  <p>Você está sendo convidado(a) a participar de uma atividade da disciplina de Psicologia Cognitiva do Departamento de Psicologia da UFRN. A atividade leva <span id="duracao">poucos minutos</span>.</p>
   <ul>
     <li>A finalidade é <strong>exclusivamente educacional</strong>: os dados serão usados por estudantes da disciplina para aprender a analisar dados de experimentos.</li>
     <li>A participação é <strong>anônima</strong>: não pedimos nome, e-mail ou matrícula. Cada participação recebe só um código aleatório.</li>
@@ -247,12 +247,20 @@ $("#f-dados").onsubmit = e => {
   TAREFA.executar().then(enviar);
 };
 
+/* Ajustes da página a partir dos dados da tarefa (roda depois que o bloco TAREFA é lido). */
+document.addEventListener("DOMContentLoaded", () => {
+  if (TAREFA.duracao) $("#duracao").textContent = TAREFA.duracao;
+  if (TAREFA.titulo) document.title = TAREFA.titulo + " — Psicologia Cognitiva UFRN";
+});
+
 /* =====================================================================
    TAREFA — 01 Pensamento: efeito de enquadramento (spec v2, 01/12/2026)
    ===================================================================== */
 const TAREFA = {
   slug: "pensamento_enquadramento",
   versao: "1.0",
+  titulo: "Tarefa de escolhas",
+  duracao: "cerca de 4 minutos",
   somenteComputador: false,
   debriefing: `<p>Em cada rodada, a opção segura e a aposta valiam o mesmo em média. Por exemplo, "Fique com R$ 20" e "Perca R$ 30" deixavam você com o mesmo valor, e uma aposta com 40% de chance de ficar com R$ 50 também vale R$ 20 em média.</p>
 <p>O objetivo era observar se a forma de descrever a opção segura, como ganho ou como perda, muda a escolha das pessoas. Esse fenômeno é chamado de <strong>efeito de enquadramento</strong>, estudado por Tversky e Kahneman (1981).</p>`,
