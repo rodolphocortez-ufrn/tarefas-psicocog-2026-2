@@ -30,3 +30,21 @@
 - [ ] Duração real ≈ estimada
 
 **Resultado:** ☐ VALIDADA ☐ voltar para correção — observações:
+
+---
+
+## Tarefa: 01-pensamento — versão 1.0 — gerada por Claude (01/12) — revisada por ____
+
+Verificado por simulação automática (Chrome sem tela, envio interceptado):
+- [x] 22 linhas enviadas: 2 treino, 16 experimentais, 4 controles
+- [x] Cada combinação enquadramento × probabilidade × posição aparece 1 vez
+- [x] Controles: `escolha`, `correto` e `escolheu_vantajosa` conferidos à mão
+- [x] Teclas F/J e clique registrados (`resposta`, `modo_resposta`), sem erros de JavaScript
+- [x] Tela de agradecimento com debriefing após envio confirmado
+
+Falta (professor):
+- [ ] Publicar o Apps Script numa planilha nova e colar a URL em `URL_APPS_SCRIPT`
+- [ ] Teste real: dados chegam na planilha, com acentuação correta
+- [ ] Teste com 2+ contas Google logadas e em janela anônima
+- [ ] Celular (Android e/ou iPhone)
+- [ ] Fallback de envio (desligar a rede antes do fim)

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tarefa de escolhas — Psicologia Cognitiva UFRN</title>
+<style>
+  /* ===== NÚCLEO COMUM: estilos ===== */
+  :root { --fundo:#F4F5F7; --cartao:#FFFFFF; --texto:#1F2933; --suave:#616E7C; --borda:#D9DEE5;
+          --primaria:#1D4ED8; --primaria-esc:#1E40AF; --verde:#16A34A; --vermelho:#DC2626; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--fundo); color:var(--texto);
+              font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+  body { display:flex; align-items:center; justify-content:center; }
+  .tela { display:none; width:100%; max-width:760px; padding:20px; }
+  .tela.ativa { display:block; }
+  .cartao { background:var(--cartao); border:1px solid var(--borda); border-radius:14px; padding:28px; }
+  h1 { font-size:1.45rem; margin:0 0 14px; }
+  p, li { line-height:1.55; font-size:1.02rem; }
+  .suave { color:var(--suave); font-size:.92rem; }
+  button.btn { background:var(--primaria); color:#fff; border:0; border-radius:10px; padding:14px 22px;
+               font-size:1.05rem; cursor:pointer; min-height:48px; }
+  button.btn:hover { background:var(--primaria-esc); }
+  button.btn:disabled { background:#9AA5B1; cursor:not-allowed; }
+  button.sec { background:#fff; color:var(--primaria); border:1px solid var(--primaria); }
+  .acoes { margin-top:22px; display:flex; gap:12px; flex-wrap:wrap; }
+  form .campo { margin:14px 0; }
+  form label.titulo { display:block; font-weight:600; margin-bottom:6px; }
+  form select, form input[type=number] { width:100%; padding:12px; font-size:1rem; border:1px solid var(--borda);
+               border-radius:8px; background:#fff; }
+  .radios label { display:inline-flex; align-items:center; gap:6px; margin:4px 16px 4px 0; }
+  .erro { color:var(--vermelho); font-size:.92rem; min-height:1.2em; }
+  #palco { display:none; position:fixed; inset:0; align-items:center; justify-content:center; background:var(--fundo); }
+  #palco.ativo { display:flex; }
+  .fixacao { font-size:64px; font-weight:300; }
+  .centro-msg { font-size:clamp(1.6rem,5vw,2.4rem); font-weight:600; text-align:center; padding:20px; }
+
+  /* ===== TAREFA: estilos específicos ===== */
+  .opcoes { display:flex; gap:clamp(10px,3vw,28px); width:min(94vw,820px); align-items:stretch; }
+  .caixa { flex:1; background:#fff; border:2px solid var(--borda); border-radius:16px; padding:clamp(14px,3vw,28px);
+           display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+           min-height:clamp(170px,32vh,260px); cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; }
+  .caixa:active { border-color:var(--primaria); }
+  .tecla { margin-top:14px; color:var(--suave); font-size:.9rem; }
+  .segura-txt { font-size:clamp(1.25rem,4.4vw,2.1rem); font-weight:700; line-height:1.25; }
+  .barra { width:100%; height:34px; border-radius:8px; overflow:hidden; display:flex; border:1px solid #9AA5B1; }
+  .barra .v { background:var(--verde); } .barra .r { background:var(--vermelho); }
+  .legenda { margin-top:12px; font-size:clamp(.88rem,2.6vw,1.05rem); line-height:1.4; }
+  .legenda .lv { color:var(--verde); font-weight:700; } .legenda .lr { color:var(--vermelho); font-weight:700; }
+</style>
+</head>
+<body>
+
+<!-- ===== NÚCLEO COMUM: telas fixas ===== -->
+<section class="tela ativa" id="t-consentimento"><div class="cartao">
+  <h1>Atividade de Psicologia Cognitiva — UFRN</h1>
+  <p>Você está sendo convidado(a) a participar de uma atividade da disciplina de Psicologia Cognitiva do Departamento de Psicologia da UFRN. A atividade leva poucos minutos.</p>
+  <ul>
+    <li>A finalidade é <strong>exclusivamente educacional</strong>: os dados serão usados por estudantes da disciplina para aprender a analisar dados de experimentos.</li>
+    <li>A participação é <strong>anônima</strong>: não pedimos nome, e-mail ou matrícula. Cada participação recebe só um código aleatório.</li>
+    <li>Você pode desistir a qualquer momento, basta fechar a página. Nesse caso, nada é enviado.</li>
+    <li>Não há respostas certas ou erradas.</li>
+  </ul>
+  <p class="suave">Ao final, suas respostas são enviadas automaticamente para uma planilha da disciplina.</p>
+  <div class="acoes"><button class="btn" id="b-aceito">Concordo e quero participar</button></div>
+</div></section>
+
+<section class="tela" id="t-dados"><div class="cartao">
+  <h1>Alguns dados sobre você</h1>
+  <form id="f-dados" novalidate>
+    <div class="campo"><label class="titulo">Sexo</label><div class="radios">
+      <label><input type="radio" name="sexo" value="feminino">Feminino</label>
+      <label><input type="radio" name="sexo" value="masculino">Masculino</label>
+      <label><input type="radio" name="sexo" value="outro">Outro</label>
+      <label><input type="radio" name="sexo" value="prefiro não informar">Prefiro não informar</label></div></div>
+    <div class="campo"><label class="titulo" for="idade">Idade (anos)</label>
+      <input type="number" id="idade" min="16" max="100" inputmode="numeric"></div>
+    <div class="campo"><label class="titulo" for="escolaridade">Escolaridade</label>
+      <select id="escolaridade"><option value="">Selecione…</option>
+        <option>Ensino Fundamental incompleto</option><option>Ensino Fundamental completo</option>
+        <option>Ensino Médio incompleto</option><option>Ensino Médio completo</option>
+        <option>Ensino Superior incompleto</option><option>Ensino Superior completo</option>
+        <option>Pós-graduação</option></select></div>
+    <div class="campo"><label class="titulo" for="area">Área do curso (se fizer ou tiver feito graduação)</label>
+      <select id="area"><option value="">Selecione…</option>
+        <option>Humanas</option><option>Exatas e Tecnologia</option><option>Biociências</option>
+        <option>Outra</option><option>Não se aplica</option></select></div>
+    <div class="campo"><label class="titulo">Você joga algum jogo digital pelo menos 1 vez por semana?</label><div class="radios">
+      <label><input type="radio" name="jogo" value="sim">Sim</label>
+      <label><input type="radio" name="jogo" value="não">Não</label></div></div>
+    <div class="erro" id="e-dados"></div>
+    <div class="acoes"><button class="btn" type="submit">Continuar</button></div>
+  </form>
+</div></section>
+
+<section class="tela" id="t-aviso"><div class="cartao">
+  <h1 id="aviso-titulo"></h1><div id="aviso-corpo"></div>
+  <div class="acoes"><button class="btn" id="b-aviso">Começar</button></div>
+</div></section>
+
+<section class="tela" id="t-envio"><div class="cartao">
+  <h1 id="envio-titulo">Enviando suas respostas…</h1>
+  <p id="envio-msg">Aguarde um instante e não feche esta página.</p>
+  <div class="acoes" id="envio-acoes" style="display:none">
+    <button class="btn" id="b-reenviar">Tentar enviar de novo</button>
+    <button class="btn sec" id="b-baixar">Baixar minhas respostas (.json)</button>
+  </div>
+</div></section>
+
+<section class="tela" id="t-fim"><div class="cartao">
+  <h1>Obrigado pela participação!</h1><div id="fim-corpo"></div>
+  <p class="suave">Você já pode fechar esta página.</p>
+</div></section>
+
+<div id="palco"></div>
+
+<script>
+/* =====================================================================
+   NÚCLEO COMUM — igual em todas as tarefas. Ao criar uma nova tarefa,
+   copie este bloco sem alterações e mude apenas o bloco TAREFA abaixo.
+   ===================================================================== */
+const URL_APPS_SCRIPT = "COLE_AQUI_A_URL_DO_APPS_SCRIPT";
+
+const $ = s => document.querySelector(s);
+const sessao = {
+  id_sessao: Array.from(crypto.getRandomValues(new Uint8Array(6)), b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("").slice(0, 8),
+  data_hora: new Date().toISOString(),
+  dispositivo: (() => {
+    const toque = matchMedia("(pointer:coarse)").matches;
+    if (!toque) return "computador";
+    return Math.min(screen.width, screen.height) >= 600 ? "tablet" : "celular";
+  })()
+};
+const linhas = [];
+let emAndamento = false;
+
+function mostrar(id) {
+  document.querySelectorAll(".tela").forEach(t => t.classList.remove("ativa"));
+  $("#palco").classList.remove("ativo");
+  if (id) $(id).classList.add("ativa");
+}
+function palco(html) { mostrar(null); const p = $("#palco"); p.innerHTML = html; p.classList.add("ativo"); return p; }
+const esperar = ms => new Promise(r => setTimeout(r, ms));
+const proximoQuadro = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(t => r(performance.now()))));
+function embaralhar(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+async function fixacao(ms = 500) { palco('<div class="fixacao">+</div>'); await esperar(ms); }
+
+function aviso(titulo, corpoHtml, rotulo = "Começar") {
+  return new Promise(res => {
+    $("#aviso-titulo").textContent = titulo; $("#aviso-corpo").innerHTML = corpoHtml;
+    $("#b-aviso").textContent = rotulo; mostrar("#t-aviso");
+    $("#b-aviso").onclick = () => res();
+  });
+}
+
+/* Registra uma linha com as colunas comuns + extras da tarefa. */
+let ensaioGlobal = 0;
+function registrar(comuns, extras) {
+  ensaioGlobal++;
+  linhas.push(Object.assign({
+    id_sessao: sessao.id_sessao, data_hora: sessao.data_hora, tarefa: TAREFA.slug, versao: TAREFA.versao,
+    sexo: sessao.sexo, idade: sessao.idade, escolaridade: sessao.escolaridade, area_curso: sessao.area_curso,
+    joga_videogame: sessao.joga_videogame, dispositivo: sessao.dispositivo,
+    modo_resposta: "", bloco: "", tipo_ensaio: "", ensaio_no_bloco: "", ensaio_global: ensaioGlobal,
+    condicao: "", estimulo: "", resposta: "", resposta_correta: "", correto: "",
+    tr_ms: "", sem_resposta: 0, antecipacoes: 0, resposta_muito_rapida: ""
+  }, comuns, extras));
+}
+
+/* Espera uma resposta por teclado (teclas válidas) ou clique/toque em elementos marcados.
+   Retorna {valor, modo, tr_ms, antecipacoes}. O TR começa no quadro em que o estímulo aparece. */
+function aguardarResposta({ teclas = {}, alvos = [], limiteMs = null, inicio }) {
+  return new Promise(res => {
+    let fim = false;
+    const encerrar = (valor, modo) => {
+      if (fim) return; fim = true;
+      document.removeEventListener("keydown", tecla);
+      alvos.forEach(a => a.el.removeEventListener("pointerdown", a.fn));
+      clearTimeout(timer);
+      const tr = valor === null ? null : Math.round((performance.now() - inicio) * 10) / 10;
+      res({ valor, modo, tr_ms: tr });
+    };
+    const tecla = e => { if (e.repeat) return; const k = e.key.toLowerCase(); if (k in teclas) { e.preventDefault(); encerrar(teclas[k], "teclado"); } };
+    document.addEventListener("keydown", tecla);
+    alvos.forEach(a => { a.fn = e => { e.preventDefault(); encerrar(a.valor, e.pointerType === "mouse" ? "mouse" : "toque"); }; a.el.addEventListener("pointerdown", a.fn); });
+    const timer = limiteMs ? setTimeout(() => encerrar(null, ""), limiteMs) : null;
+  });
+}
+/* Conta teclas apertadas antes de o estímulo aparecer (antecipações). */
+function contarAntecipacoes(teclasValidas) {
+  let n = 0; const f = e => { if (!e.repeat && teclasValidas.includes(e.key.toLowerCase())) n++; };
+  document.addEventListener("keydown", f);
+  return () => { document.removeEventListener("keydown", f); return n; };
+}
+
+/* ---------- Envio ---------- */
+async function enviar() {
+  mostrar("#t-envio"); $("#envio-acoes").style.display = "none";
+  $("#envio-titulo").textContent = "Enviando suas respostas…"; $("#envio-msg").textContent = "Aguarde um instante e não feche esta página.";
+  const corpo = JSON.stringify({ tarefa: TAREFA.slug, id_sessao: sessao.id_sessao, linhas });
+  try { localStorage.setItem("pendente_" + TAREFA.slug + "_" + sessao.id_sessao, corpo); } catch (e) {}
+  let ok = false;
+  if (URL_APPS_SCRIPT.startsWith("https://")) {
+    try {
+      const r = await fetch(URL_APPS_SCRIPT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: corpo });
+      const j = await r.json(); ok = !!j.ok;
+    } catch (e) {
+      // Se a leitura da resposta for bloqueada pelo navegador, reenvia sem ler (o servidor ignora duplicatas).
+      try { await fetch(URL_APPS_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: corpo }); ok = true; } catch (e2) { ok = false; }
+    }
+  }
+  if (ok) {
+    try { localStorage.removeItem("pendente_" + TAREFA.slug + "_" + sessao.id_sessao); } catch (e) {}
+    emAndamento = false; mostrar("#t-fim"); $("#fim-corpo").innerHTML = TAREFA.debriefing || "";
+  } else {
+    $("#envio-titulo").textContent = "Não foi possível enviar agora";
+    $("#envio-msg").textContent = "Verifique sua conexão e tente de novo. Se não funcionar, baixe o arquivo com suas respostas e envie para quem te convidou.";
+    $("#envio-acoes").style.display = "flex";
+  }
+}
+$("#b-reenviar").onclick = enviar;
+$("#b-baixar").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ tarefa: TAREFA.slug, linhas }, null, 1)], { type: "application/json" }));
+  a.download = TAREFA.slug + "_" + sessao.id_sessao + ".json"; a.click();
+};
+window.addEventListener("beforeunload", e => { if (emAndamento) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- Fluxo inicial ---------- */
+$("#b-aceito").onclick = () => mostrar("#t-dados");
+$("#f-dados").onsubmit = e => {
+  e.preventDefault();
+  const sexo = document.querySelector('input[name=sexo]:checked'), jogo = document.querySelector('input[name=jogo]:checked');
+  const idade = parseInt($("#idade").value, 10);
+  if (!sexo || !jogo || !$("#escolaridade").value || !$("#area").value) { $("#e-dados").textContent = "Por favor, responda todas as perguntas."; return; }
+  if (!(idade >= 16 && idade <= 100)) { $("#e-dados").textContent = "Informe uma idade entre 16 e 100 anos."; return; }
+  Object.assign(sessao, { sexo: sexo.value, idade, escolaridade: $("#escolaridade").value, area_curso: $("#area").value, joga_videogame: jogo.value });
+  if (TAREFA.somenteComputador && sessao.dispositivo !== "computador") {
+    aviso("Use um computador", "<p>Esta tarefa precisa de teclado. Por favor, abra este link num computador.</p>", "Entendi"); return;
+  }
+  emAndamento = true;
+  TAREFA.executar().then(enviar);
+};
+
+/* =====================================================================
+   TAREFA — 01 Pensamento: efeito de enquadramento (spec v2, 01/12/2026)
+   ===================================================================== */
+const TAREFA = {
+  slug: "pensamento_enquadramento",
+  versao: "1.0",
+  somenteComputador: false,
+  debriefing: `<p>Em cada rodada, a opção segura e a aposta valiam o mesmo em média. Por exemplo, "Fique com R$ 20" e "Perca R$ 30" deixavam você com o mesmo valor, e uma aposta com 40% de chance de ficar com R$ 50 também vale R$ 20 em média.</p>
+<p>O objetivo era observar se a forma de descrever a opção segura, como ganho ou como perda, muda a escolha das pessoas. Esse fenômeno é chamado de <strong>efeito de enquadramento</strong>, estudado por Tversky e Kahneman (1981).</p>`,
+
+  montarEnsaios() {
+    const Q = 50, lado = () => Math.random() < .5 ? "esquerda" : "direita";
+    const treino = embaralhar([
+      { tipo: "treino", enq: "ganho", p: 50, x: 25, pos: lado() },
+      { tipo: "treino", enq: "perda", p: 50, x: 25, pos: lado() }
+    ]);
+    const principal = [];
+    for (const enq of ["ganho", "perda"]) for (const p of [20, 40, 60, 80]) for (const pos of ["esquerda", "direita"])
+      principal.push({ tipo: "experimental", enq, p, x: Q * p / 100, pos });
+    principal.push(
+      { tipo: "controle", enq: "ganho", p: 20, x: 45, pos: lado(), vant: "segura" },  // Fique com R$ 45
+      { tipo: "controle", enq: "perda", p: 20, x: 45, pos: lado(), vant: "segura" },  // Perca R$ 5
+      { tipo: "controle", enq: "ganho", p: 80, x: 5,  pos: lado(), vant: "aposta" },  // Fique com R$ 5
+      { tipo: "controle", enq: "perda", p: 80, x: 5,  pos: lado(), vant: "aposta" }   // Perca R$ 45
+    );
+    return { treino, principal: embaralhar(principal) };
+  },
+
+  textoSegura(e) { return e.enq === "ganho" ? `FIQUE com R$ ${e.x}` : `PERCA R$ ${50 - e.x}`; },
+
+  async rodada(e, bloco, n) {
+    await fixacao(500);
+    palco('<div class="centro-msg">Você recebeu R$ 50</div>');
+    const ant = contarAntecipacoes(["f", "j"]);
+    await esperar(1500);
+    const segura = `<div class="segura-txt">${this.textoSegura(e)}</div>`;
+    const aposta = `<div class="barra"><div class="v" style="width:${e.p}%"></div><div class="r" style="width:${100 - e.p}%"></div></div>
+      <div class="legenda"><span class="lv">${e.p}%</span> de chance de ficar com tudo<br><span class="lr">${100 - e.p}%</span> de chance de perder tudo</div>`;
+    const [esq, dir] = e.pos === "esquerda" ? [segura, aposta] : [aposta, segura];
+    const tecl = sessao.dispositivo === "computador";
+    const rotF = tecl ? '<div class="tecla">tecla F</div>' : "", rotJ = tecl ? '<div class="tecla">tecla J</div>' : "";
+    const p = palco(`<div class="opcoes">
+      <div class="caixa" id="c-esq">${esq}${rotF}</div>
+      <div class="caixa" id="c-dir">${dir}${rotJ}</div></div>`);
+    const inicio = await proximoQuadro();
+    const antecipacoes = ant();
+    const r = await aguardarResposta({ inicio, teclas: { f: "esq", j: "dir" },
+      alvos: [{ el: p.querySelector("#c-esq"), valor: "esq" }, { el: p.querySelector("#c-dir"), valor: "dir" }] });
+    const escolha = (r.valor === "esq") === (e.pos === "esquerda") ? "segura" : "aposta";
+    const ctrl = e.tipo === "controle";
+    registrar({
+      modo_resposta: r.modo, bloco, tipo_ensaio: e.tipo, ensaio_no_bloco: n, condicao: e.enq,
+      estimulo: `${this.textoSegura(e)} | aposta ${e.p}%`,
+      resposta: r.modo === "teclado" ? (r.valor === "esq" ? "F" : "J") : (r.valor === "esq" ? "toque_esq" : "toque_dir"),
+      resposta_correta: ctrl ? e.vant : "", correto: ctrl ? (escolha === e.vant ? 1 : 0) : "",
+      tr_ms: r.tr_ms, antecipacoes, resposta_muito_rapida: r.tr_ms < 150 ? 1 : 0
+    }, {
+      enquadramento: e.enq, quantia_inicial: 50, prob_aposta: e.p, valor_seguro_x: e.x, posicao_segura: e.pos,
+      escolha, controle_vantajosa: ctrl ? e.vant : "", escolheu_vantajosa: ctrl ? (escolha === e.vant ? 1 : 0) : ""
+    });
+  },
+
+  async executar() {
+    const { treino, principal } = this.montarEnsaios();
+    const teclado = sessao.dispositivo === "computador";
+    await aviso("Instruções", `<p>Nesta tarefa você fará uma série de escolhas envolvendo dinheiro. O dinheiro é fictício, mas procure escolher como faria se fosse real.</p>
+      <p>Em cada rodada, você recebe uma quantia inicial e depois vê duas opções. Escolha a que preferir: ${teclado ? "tecla <strong>F</strong> para a opção da esquerda e tecla <strong>J</strong> para a da direita" : "toque na opção escolhida"}.</p>
+      <p>Não há respostas certas ou erradas. Responda assim que tiver decidido.</p>
+      <p>Antes de começar, você fará <strong>2 rodadas de treino</strong>.</p>`, "Começar o treino");
+    for (let i = 0; i < treino.length; i++) await this.rodada(treino[i], "treino", i + 1);
+    await aviso("Fim do treino", "<p>O treino acabou. Agora começam as rodadas para valer. Continue escolhendo como faria se o dinheiro fosse real.</p>", "Começar");
+    for (let i = 0; i < principal.length; i++) await this.rodada(principal[i], "principal", i + 1);
+  }
+};
+</script>
+</body>
+</html>
