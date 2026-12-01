@@ -41,7 +41,7 @@ checklist/VALIDACAO.md
 
 | coluna | conteúdo |
 |---|---|
-| `id_sessao` | código aleatório (8 caracteres) |
+| `id_sessao` | código aleatório (6 caracteres) |
 | `data_hora` | ISO 8601 do início da sessão |
 | `tarefa` | slug da tarefa (ex.: `pensamento_enquadramento`) |
 | `versao` | versão da tarefa (ex.: `1.0`) |

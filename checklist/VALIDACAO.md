@@ -43,8 +43,9 @@ Verificado por simulação automática (Chrome sem tela, envio interceptado):
 - [x] Tela de agradecimento com debriefing após envio confirmado
 
 Falta (professor):
-- [ ] Publicar o Apps Script numa planilha nova e colar a URL em `URL_APPS_SCRIPT`
-- [ ] Teste real: dados chegam na planilha, com acentuação correta
+- [x] Publicar o Apps Script numa planilha nova e colar a URL em `URL_APPS_SCRIPT`
+- [x] Teste real (01/12, aba privada): 22 linhas gravadas, acentuação correta
+- Lição: implantação precisa ser "Executar como: Eu" + "Qualquer pessoa", e o dono precisa autorizar o script (executar `doGet` no editor) antes do primeiro uso
 - [ ] Teste com 2+ contas Google logadas e em janela anônima
 - [ ] Celular (Android e/ou iPhone)
 - [ ] Fallback de envio (desligar a rede antes do fim)

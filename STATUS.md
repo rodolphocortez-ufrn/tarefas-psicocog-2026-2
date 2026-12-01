@@ -5,8 +5,8 @@ Quem gera: `Claude` (aqui) ou `Codex`. Uma tarefa por vez, uma pessoa/ferramenta
 
 | # | Tarefa | Status | Bloqueios (ver spec) | Gera | Revisa | Link | Observações |
 |---|---|---|---|---|---|---|---|
-| 0 | Núcleo: `apps-script.gs` + `_referencia` | GERADA | falta publicar o Apps Script e testar com várias contas | Claude | Rodolpho | — | Passo 0, antes de tudo |
-| 01 | Pensamento — enquadramento | GERADA | nenhum (spec v2, 01/12) | Claude | Codex/Rodolpho | — | Vira a `_referencia` |
+| 0 | Núcleo: `apps-script.gs` + `_referencia` | VALIDADA | envio real confirmado em 01/12; falta teste com várias contas e celular | Claude | Rodolpho | — | Passo 0, antes de tudo |
+| 01 | Pensamento — enquadramento | EM_REVISAO | nenhum (spec v2, 01/12) | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/01-pensamento/ | Vira a `_referencia` |
 | 02 | Atenção — Stroop | A_CORRIGIR | P1 (cores × botões) | Codex | Claude | — | |
 | 04 | Inteligência — analogias | A_CORRIGIR | P1 (16 itens) | Codex | Claude | — | Gera assim que chegarem os itens |
 | 07 | Percepção — Navon | A_CORRIGIR | P1 (estímulos), P2 (exposição) | Codex | Claude | — | |
