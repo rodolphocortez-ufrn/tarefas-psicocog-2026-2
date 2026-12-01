@@ -110,6 +110,7 @@
 <section class="tela" id="t-fim"><div class="cartao">
   <h1>Obrigado pela participação!</h1><div id="fim-corpo"></div>
   <p class="suave">Você já pode fechar esta página.</p>
+  <p class="suave" id="fim-codigo"></p>
 </div></section>
 
 <div id="palco"></div>
@@ -199,19 +200,23 @@ async function enviar() {
   $("#envio-titulo").textContent = "Enviando suas respostas…"; $("#envio-msg").textContent = "Aguarde um instante e não feche esta página.";
   const corpo = JSON.stringify({ tarefa: TAREFA.slug, id_sessao: sessao.id_sessao, linhas });
   try { localStorage.setItem("pendente_" + TAREFA.slug + "_" + sessao.id_sessao, corpo); } catch (e) {}
-  let ok = false;
+  let ok = false, confirmado = false;
   if (URL_APPS_SCRIPT.startsWith("https://")) {
     try {
       const r = await fetch(URL_APPS_SCRIPT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: corpo });
-      const j = await r.json(); ok = !!j.ok;
+      const j = await r.json(); ok = confirmado = !!j.ok;
+      if (!j.ok) console.warn("Receptor respondeu com erro:", j);
     } catch (e) {
-      // Se a leitura da resposta for bloqueada pelo navegador, reenvia sem ler (o servidor ignora duplicatas).
+      // Resposta ilegível (bloqueio do navegador ou página de login/erro do Google): reenvia sem ler.
+      // O servidor ignora duplicatas. Neste caso o envio NÃO é confirmado.
+      console.warn("Envio sem confirmação:", e);
       try { await fetch(URL_APPS_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: corpo }); ok = true; } catch (e2) { ok = false; }
     }
   }
   if (ok) {
     try { localStorage.removeItem("pendente_" + TAREFA.slug + "_" + sessao.id_sessao); } catch (e) {}
     emAndamento = false; mostrar("#t-fim"); $("#fim-corpo").innerHTML = TAREFA.debriefing || "";
+    $("#fim-codigo").textContent = "Código da participação: " + sessao.id_sessao + (confirmado ? "" : " · envio não confirmado");
   } else {
     $("#envio-titulo").textContent = "Não foi possível enviar agora";
     $("#envio-msg").textContent = "Verifique sua conexão e tente de novo. Se não funcionar, baixe o arquivo com suas respostas e envie para quem te convidou.";
