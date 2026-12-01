@@ -7,11 +7,11 @@ Quem gera: `Claude` (aqui) ou `Codex`. Uma tarefa por vez, uma pessoa/ferramenta
 |---|---|---|---|---|---|---|---|
 | 0 | Núcleo: `apps-script.gs` + `_referencia` | VALIDADA | envio real confirmado em 01/12; falta teste com várias contas e celular | Claude | Rodolpho | — | Passo 0, antes de tudo |
 | 01 | Pensamento — enquadramento | EM_REVISAO | nenhum (spec v2, 01/12) | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/01-pensamento/ | Vira a `_referencia` |
-| 02 | Atenção — Stroop | GERADA | falta planilha + URL | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/02-atencao/ | |
+| 02 | Atenção — Stroop | EM_REVISAO | URL colada (01/12); falta teste real | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/02-atencao/ | |
 | 04 | Inteligência — analogias | A_CORRIGIR | P1: faltam os 16 itens; P5–P7 aguardam aceite | Codex | Claude | — | Gera assim que chegarem os itens |
-| 07 | Percepção — Navon | GERADA | falta planilha + URL | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/07-percepcao/ | |
-| 03 | Funções executivas — Go/No-Go | GERADA | falta planilha + URL | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/03-funcoes-executivas/ | |
-| 06 | Memória — fluência | GERADA | falta planilha + URL | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/06-memoria/ | Lógica de texto livre: mais delicada |
+| 07 | Percepção — Navon | EM_REVISAO | URL colada (01/12); falta teste real | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/07-percepcao/ | |
+| 03 | Funções executivas — Go/No-Go | EM_REVISAO | URL colada (01/12); falta teste real | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/03-funcoes-executivas/ | |
+| 06 | Memória — fluência | EM_REVISAO | URL colada (01/12); falta teste real | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/06-memoria/ | Lógica de texto livre: mais delicada |
 | 05 | Linguagem — restauração fonêmica | AGUARDANDO_MATERIAL | P8–P10: frases dos radicais 2–4, controles e gravações | Claude | Rodolpho | — | Depende dos áudios; edição de áudio aqui |
 
 A ordem da tabela é a ordem sugerida de geração (da mais pronta para a menos pronta).
