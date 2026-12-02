@@ -57,8 +57,16 @@
 
   /* ===== TAREFA: estilos específicos ===== */
   .analogia { width:min(94vw,820px); display:flex; flex-direction:column; align-items:center; gap:30px; }
-  .item { font-size:40px; font-weight:700; text-align:center; line-height:1.3; letter-spacing:.02em; }
-  @media (max-width:600px) { .item { font-size:26px; } }
+  .matriz { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:14px 16px; align-items:center; width:min(100%,640px); }
+  .matriz .termo { background:#fff; border:2px solid var(--borda); border-radius:12px; min-height:72px; padding:10px 12px; display:flex;
+                   align-items:center; justify-content:center; text-align:center; font-size:clamp(1.05rem,4.2vw,1.75rem); font-weight:700;
+                   letter-spacing:.02em; line-height:1.2; overflow-wrap:anywhere; hyphens:auto; }
+  .matriz .seta { font-size:clamp(1.6rem,6vw,2.4rem); font-weight:700; color:var(--suave); }
+  .matriz .vazio { border-style:dashed; color:var(--suave); background:transparent; }
+  .matriz .vazio.revelado { border-style:solid; border-color:var(--verde); background:#ECFDF3; color:var(--texto,#111); }
+  .matriz.mini { width:min(100%,300px); margin:14px auto; gap:8px 10px; }
+  .matriz.mini .termo { min-height:44px; font-size:1.1rem; }
+  .matriz.mini .seta { font-size:1.4rem; }
   .cartoes { display:flex; gap:18px; width:100%; justify-content:center; }
   @media (max-width:600px) { .cartoes { flex-direction:column; align-items:stretch; } }
   .cartao-alt { flex:1; max-width:240px; min-height:64px; display:flex; align-items:center; justify-content:center; gap:8px;
@@ -69,8 +77,7 @@
   .cartao-alt.sel { border-color:var(--primaria); background:#FBF3E6; box-shadow:0 0 0 3px rgba(201,122,10,.18); }
   .cartao-alt.sel .marca { visibility:visible; }
   .cartao-alt.certa { border-color:var(--verde); background:#ECFDF3; }
-  #avancar { min-width:180px; }
-  .dica { color:var(--suave); font-size:.9rem; text-align:center; }
+  #avancar { min-width:180px; -webkit-tap-highlight-color:transparent; }
   .feedback { font-size:1.2rem; font-weight:700; text-align:center; }
 
 </style>
@@ -301,31 +308,38 @@ document.addEventListener("DOMContentLoaded", () => {
 /* =====================================================================
    TAREFA — 04 Inteligência: raciocínio analógico (spec v2 + itens de piloto, 01/12/2026)
    ===================================================================== */
-/* Itens de PILOTO, propostos pelo professor/Claude seguindo o critério da seção 4.4 da spec.
-   Ainda não validados por pré-teste de associação livre. O grupo pode substituí-los
-   trocando apenas este objeto (mesmo formato). A primeira alternativa é sempre a correta. */
+/* Itens do grupo (documento "Questões cognitiva associações — revisão", 02/12/2026). A primeira alternativa é
+   a correta (em negrito no documento); as demais são os distratores do grupo. Treino = as 2 questões-exemplo.
+   F3 (PEDALAR) veio sem negrito no documento: assumida "Bicicleta". */
 const ITENS = [
-  { id: "T1", condicao: "baixa", a: "DIA", b: "CLARO", c: "NOITE", alts: ["Escuro", "Cantar", "Pular"], treino: true },
-  { id: "T2", condicao: "alta", a: "RIO", b: "MAR", c: "ESTRADA", alts: ["Cidade", "Carro", "Asfalto"], treino: true },
-  { id: "B1", condicao: "baixa", a: "GATO", b: "MIAR", c: "CÃO", alts: ["Latir", "Piar", "Zurrar"] },
-  { id: "B2", condicao: "baixa", a: "QUENTE", b: "FRIO", c: "ALTO", alts: ["Baixo", "Largo", "Fino"] },
-  { id: "B3", condicao: "baixa", a: "PÃO", b: "PADARIA", c: "CARNE", alts: ["Açougue", "Farmácia", "Livraria"] },
-  { id: "B4", condicao: "baixa", a: "PÁSSARO", b: "VOAR", c: "PEIXE", alts: ["Nadar", "Correr", "Pular"] },
-  { id: "B5", condicao: "baixa", a: "CANETA", b: "ESCREVER", c: "TESOURA", alts: ["Cortar", "Pintar", "Varrer"] },
-  { id: "B6", condicao: "baixa", a: "OLHO", b: "VER", c: "OUVIDO", alts: ["Ouvir", "Cheirar", "Provar"] },
-  { id: "B7", condicao: "baixa", a: "VERÃO", b: "CALOR", c: "INVERNO", alts: ["Frio", "Areia", "Festa"] },
-  { id: "A1", condicao: "alta", a: "SEMENTE", b: "ÁRVORE", c: "OVO", alts: ["Galinha", "Casca", "Omelete"] },
-  { id: "A2", condicao: "alta", a: "LIVRO", b: "BIBLIOTECA", c: "QUADRO", alts: ["Museu", "Pintura", "Moldura"] },
-  { id: "A3", condicao: "alta", a: "PÁGINA", b: "LIVRO", c: "TIJOLO", alts: ["Parede", "Barro", "Pedreiro"] },
-  { id: "A4", condicao: "alta", a: "FOLHA", b: "ÁRVORE", c: "PENA", alts: ["Pássaro", "Travesseiro", "Caneta"] },
-  { id: "A5", condicao: "alta", a: "CHAVE", b: "PORTA", c: "SENHA", alts: ["Computador", "Número", "Segredo"] },
-  { id: "A6", condicao: "alta", a: "GOTA", b: "OCEANO", c: "GRÃO", alts: ["Deserto", "Arroz", "Feijão"] },
-  { id: "A7", condicao: "alta", a: "CÉREBRO", b: "PENSAR", c: "CORAÇÃO", alts: ["Bombear", "Amor", "Paixão"] }
+  { id: "T1", condicao: "baixa", a: "GATO", b: "MIAR", c: "CÃO", alts: ["Latir", "Correr", "Morder"], treino: true },
+  { id: "T2", condicao: "alta", a: "ADVOGADO", b: "CLIENTE", c: "MÉDICO", alts: ["Paciente", "Remédio", "Hospital"], treino: true },
+  { id: "F1", condicao: "baixa", a: "FELICIDADE", b: "SORRIR", c: "TRISTEZA", alts: ["Chorar", "Gritar", "Chutar"] },
+  { id: "F2", condicao: "baixa", a: "DOCE", b: "DOCERIA", c: "HAMBÚRGUER", alts: ["Hamburgueria", "Lanchonete", "Restaurante"] },
+  { id: "F3", condicao: "baixa", a: "COMER", b: "BISCOITO", c: "PEDALAR", alts: ["Bicicleta", "Skate", "Patinete"] },
+  { id: "F4", condicao: "baixa", a: "DIA", b: "SOL", c: "NOITE", alts: ["Lua", "Estrela", "Planeta"] },
+  { id: "F5", condicao: "baixa", a: "NUVENS", b: "CÉU", c: "PEIXE", alts: ["Mar", "Piscina", "Pedra"] },
+  { id: "F6", condicao: "baixa", a: "BLUSA", b: "ALGODÃO", c: "GARRAFA", alts: ["Metal", "Líquido", "Tampa"] },
+  { id: "F7", condicao: "baixa", a: "CARTEIRA", b: "CARTÃO", c: "SACOLA", alts: ["Compras", "Plástico", "Mercado"] },
+  { id: "D1", condicao: "alta", a: "ALEGRIA", b: "AMARELO", c: "TRISTEZA", alts: ["Azul", "Verde", "Preto"] },
+  { id: "D2", condicao: "alta", a: "PREFEITO", b: "CIDADE", c: "PRESIDENTE", alts: ["País", "Governo", "Estados"] },
+  { id: "D3", condicao: "alta", a: "DIVISÃO", b: "SUBTRAÇÃO", c: "MULTIPLICAÇÃO", alts: ["Soma", "Potenciação", "Radiciação"] },
+  { id: "D4", condicao: "alta", a: "CERTIDÃO DE NASCIMENTO", b: "BEBÊ", c: "CERTIDÃO DE CASAMENTO", alts: ["Adulto", "Casal", "Adolescente"] },
+  { id: "D5", condicao: "alta", a: "APPLE", b: "IOS", c: "MICROSOFT", alts: ["Windows", "Linux", "Android"] },
+  { id: "D6", condicao: "alta", a: "ORGÂNICO", b: "MARROM", c: "VIDRO", alts: ["Verde", "Cinza", "Amarelo"] },
+  { id: "D7", condicao: "alta", a: "PRETO", b: "BRANCO", c: "AMARELO", alts: ["Vermelho", "Laranja", "Azul"] }
 ];
+
+/* Toques/cliques durante a fixação (antes do item aparecer). */
+function contarToques() {
+  let n = 0; const f = () => n++;
+  document.addEventListener("pointerdown", f);
+  return () => { document.removeEventListener("pointerdown", f); return n; };
+}
 
 const TAREFA = {
   slug: "inteligencia_analogias",
-  versao: "1.0-piloto",
+  versao: "2.0",
   titulo: "Desafios de raciocínio",
   duracao: "cerca de 5 a 7 minutos",
   somenteComputador: false,
@@ -339,14 +353,15 @@ const TAREFA = {
   },
 
   async ensaio(item, pos, bloco, n, tipo) {
-    const ant = contarAntecipacoes(["1", "2", "3"]);
+    const ant = contarToques();
     await fixacao(500);
     const alts = this.dispor(item, pos);
-    const tecl = sessao.dispositivo === "computador";
-    const p = palco(`<div class="analogia"><div class="item">${item.a} : ${item.b} :: <span style="white-space:nowrap">${item.c} : ?</span></div>
+    const p = palco(`<div class="analogia"><div class="matriz">
+        <div class="termo">${item.a}</div><div class="seta">→</div><div class="termo">${item.b}</div>
+        <div class="termo">${item.c}</div><div class="seta">→</div><div class="termo vazio">?</div></div>
       <div class="cartoes">${alts.map((w, i) => `<div class="cartao-alt" data-i="${i}"><span class="marca">✓</span><span>${w}</span></div>`).join("")}</div>
       <button class="btn" id="avancar" disabled>Avançar</button>
-      ${tecl ? '<div class="dica">Teclas 1, 2 e 3 escolhem; Enter avança.</div>' : ""}<div class="feedback" id="fb"></div></div>`);
+      <div class="feedback" id="fb"></div></div>`);
     const cartoes = [...p.querySelectorAll(".cartao-alt")], botao = p.querySelector("#avancar");
     const inicio = await proximoQuadro();
     const antecipacoes = ant();
@@ -364,15 +379,8 @@ const TAREFA = {
       const confirmar = () => {
         if (feito || sel === null) return;
         feito = true; botao.disabled = true;
-        document.removeEventListener("keydown", tecla);
         res({ sel, primeira, ultima, conf: performance.now(), modo, trocas });
       };
-      const tecla = e => {
-        if (e.repeat) return;
-        if (["1", "2", "3"].includes(e.key)) { e.preventDefault(); escolher(+e.key - 1, "teclado"); }
-        else if (e.key === "Enter") { e.preventDefault(); confirmar(); }
-      };
-      document.addEventListener("keydown", tecla);
       cartoes.forEach((c, i) => c.addEventListener("pointerdown", e => { e.preventDefault(); escolher(i, e.pointerType === "mouse" ? "mouse" : "toque"); }));
       botao.onclick = confirmar;
     });
@@ -381,7 +389,7 @@ const TAREFA = {
     const tr = ms(r.ultima);
     registrar({
       modo_resposta: r.modo, bloco, tipo_ensaio: tipo, ensaio_no_bloco: n, condicao: item.condicao,
-      estimulo: `${item.a} : ${item.b} :: ${item.c} : ?`, resposta, resposta_correta: correta, correto: acertou ? 1 : 0,
+      estimulo: `${item.a} → ${item.b} / ${item.c} → ?`, resposta, resposta_correta: correta, correto: acertou ? 1 : 0,
       tr_ms: tr, sem_resposta: 0, antecipacoes, resposta_muito_rapida: tr < 150 ? 1 : 0
     }, {
       item_id: item.id, termo_a: item.a, termo_b: item.b, termo_c: item.c, alternativas: alts.join("|"),
@@ -389,7 +397,7 @@ const TAREFA = {
       n_trocas: r.trocas, lento_30s: ms(r.conf) > 30000 ? 1 : 0
     });
     if (tipo === "treino") {
-      cartoes[pos - 1].classList.add("certa");
+      cartoes[pos - 1].classList.add("certa"); p.querySelector(".vazio").textContent = correta; p.querySelector(".vazio").classList.add("revelado");
       p.querySelector("#fb").innerHTML = (acertou ? '<span style="color:var(--verde)">Correto!</span>' : '<span style="color:var(--vermelho)">Não foi dessa vez.</span>')
         + `<div style="font-weight:400;margin-top:6px">A resposta é <strong>${correta}</strong>.</div>`;
       botao.textContent = "Continuar"; botao.disabled = false;
@@ -399,10 +407,11 @@ const TAREFA = {
   },
 
   async executar() {
-    await aviso("Instruções", `<p>Nesta tarefa, você resolverá alguns desafios de raciocínio no formato "A está para B, assim como C está para...". Sua tarefa é a seguinte:</p>
-      <ol><li>Observe a relação entre o primeiro par de palavras.</li><li>Aplique essa mesma lógica para escolher a opção que completa o segundo par.</li></ol>
-      <p>Tente responder o mais rápido e corretamente que puder. Clique na alternativa escolhida e, depois, em "Avançar".</p>
-      ${sessao.dispositivo === "computador" ? '<p class="suave">Pelo teclado: teclas 1, 2 e 3 escolhem (da esquerda para a direita) e Enter avança.</p>' : ""}
+    const acao = sessao.dispositivo === "computador" ? "Clique" : "Toque";
+    await aviso("Instruções", `<p>Nesta tarefa, você resolverá alguns desafios de raciocínio. Em cada um, aparecem dois pares de palavras, um embaixo do outro:</p>
+      <div class="matriz mini"><div class="termo">A</div><div class="seta">→</div><div class="termo">B</div><div class="termo">C</div><div class="seta">→</div><div class="termo vazio">?</div></div>
+      <ol><li>Observe a relação entre as palavras do primeiro par (A → B).</li><li>Aplique essa mesma lógica para escolher a opção que completa o segundo par (C → ?).</li></ol>
+      <p>Tente responder o mais rápido e corretamente que puder. ${acao} na alternativa escolhida e, depois, em "Avançar".</p>
       <p>Primeiro, 2 desafios de treino, com a resposta mostrada no final.</p>`, "Começar o treino");
     const treino = ITENS.filter(i => i.treino);
     for (let i = 0; i < treino.length; i++) await this.ensaio(treino[i], 1 + Math.floor(Math.random() * 3), "treino", i + 1, "treino");
