@@ -59,14 +59,25 @@
   .opcoes { display:flex; gap:clamp(10px,3vw,28px); width:min(94vw,820px); align-items:stretch; }
   .caixa { flex:1; background:#fff; border:2px solid var(--borda); border-radius:16px; padding:clamp(14px,3vw,28px);
            display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
-           min-height:clamp(170px,32vh,260px); cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; }
-  .caixa:active { border-color:var(--primaria); }
-  .tecla { margin-top:14px; color:var(--suave); font-size:.9rem; }
+           min-height:clamp(170px,32vh,260px); cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent;
+           transition:border-color .1s, box-shadow .1s; }
+  .caixa:hover { border-color:var(--tenue); }
+  .caixa:active { border-color:var(--primaria); box-shadow:0 0 0 3px rgba(201,122,10,.18); }
   .segura-txt { font-size:clamp(1.25rem,4.4vw,2.1rem); font-weight:700; line-height:1.25; }
   .barra { width:100%; height:34px; border-radius:8px; overflow:hidden; display:flex; border:1px solid #9AA5B1; }
   .barra .v { background:var(--verde); } .barra .r { background:var(--vermelho); }
   .legenda { margin-top:12px; font-size:clamp(.88rem,2.6vw,1.05rem); line-height:1.4; }
   .legenda .lv { color:var(--verde); font-weight:700; } .legenda .lr { color:var(--vermelho); font-weight:700; }
+  /* Dado rolando (só ilustrativo, entre o valor recebido e as opções) */
+  .dado { width:96px; height:96px; background:#fff; border:2px solid var(--texto); border-radius:18px; padding:12px;
+          display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr);
+          box-shadow:0 6px 16px -6px rgba(20,24,31,.35); animation:rolar .25s linear infinite; }
+  .dado i { width:16px; height:16px; border-radius:50%; background:var(--texto); place-self:center; visibility:hidden; }
+  .dado i.on { visibility:visible; }
+  @keyframes rolar { 0% { transform:rotate(0deg) translateY(0); } 25% { transform:rotate(12deg) translateY(-6px); }
+                     50% { transform:rotate(0deg) translateY(0); } 75% { transform:rotate(-12deg) translateY(-6px); } 100% { transform:rotate(0deg); } }
+  @media (prefers-reduced-motion: reduce) { .dado { animation:none; } }
+
 </style>
 </head>
 <body>
@@ -293,15 +304,19 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* =====================================================================
-   TAREFA — 01 Pensamento: efeito de enquadramento (spec v2, 01/12/2026)
+   TAREFA — 01 Pensamento: efeito de enquadramento (spec v2 + ajustes do professor, 02/12/2026)
    ===================================================================== */
+/* Faces do dado: posições acesas numa grade 3 × 3 (0 a 8). */
+const FACES = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+const reais = v => `R$\u00a0${v},00`;   // espaço que não quebra: "R$ 25,00" fica na mesma linha
+
 const TAREFA = {
   slug: "pensamento_enquadramento",
-  versao: "1.0",
+  versao: "1.1",
   titulo: "Tarefa de escolhas",
   duracao: "cerca de 4 minutos",
   somenteComputador: false,
-  debriefing: `<p>Em cada rodada, a opção segura e a aposta valiam o mesmo em média. Por exemplo, "Fique com R$ 20" e "Perca R$ 30" deixavam você com o mesmo valor, e uma aposta com 40% de chance de ficar com R$ 50 também vale R$ 20 em média.</p>
+  debriefing: `<p>Em cada rodada, a opção segura e a aposta valiam o mesmo em média. Por exemplo, "Ficar com R$ 20,00" e "Perder R$ 30,00" deixavam você com o mesmo valor, e uma aposta com 40% de chance de ficar com R$ 50,00 também vale R$ 20,00 em média.</p>
 <p>O objetivo era observar se a forma de descrever a opção segura, como ganho ou como perda, muda a escolha das pessoas. Esse fenômeno é chamado de <strong>efeito de enquadramento</strong>, estudado por Tversky e Kahneman (1981).</p>`,
 
   montarEnsaios() {
@@ -314,40 +329,46 @@ const TAREFA = {
     for (const enq of ["ganho", "perda"]) for (const p of [20, 40, 60, 80]) for (const pos of ["esquerda", "direita"])
       principal.push({ tipo: "experimental", enq, p, x: Q * p / 100, pos });
     principal.push(
-      { tipo: "controle", enq: "ganho", p: 20, x: 45, pos: lado(), vant: "segura" },  // Fique com R$ 45
-      { tipo: "controle", enq: "perda", p: 20, x: 45, pos: lado(), vant: "segura" },  // Perca R$ 5
-      { tipo: "controle", enq: "ganho", p: 80, x: 5,  pos: lado(), vant: "aposta" },  // Fique com R$ 5
-      { tipo: "controle", enq: "perda", p: 80, x: 5,  pos: lado(), vant: "aposta" }   // Perca R$ 45
+      { tipo: "controle", enq: "ganho", p: 20, x: 45, pos: lado(), vant: "segura" },  // Ficar com R$ 45,00
+      { tipo: "controle", enq: "perda", p: 20, x: 45, pos: lado(), vant: "segura" },  // Perder R$ 5,00
+      { tipo: "controle", enq: "ganho", p: 80, x: 5,  pos: lado(), vant: "aposta" },  // Ficar com R$ 5,00
+      { tipo: "controle", enq: "perda", p: 80, x: 5,  pos: lado(), vant: "aposta" }   // Perder R$ 45,00
     );
     return { treino, principal: embaralhar(principal) };
   },
 
-  textoSegura(e) { return e.enq === "ganho" ? `FIQUE com R$ ${e.x}` : `PERCA R$ ${50 - e.x}`; },
+  textoSegura(e) { return e.enq === "ganho" ? `FICAR com ${reais(e.x)}` : `PERDER ${reais(50 - e.x)}`; },
+
+  /* Dado "rolando" por 1 s, trocando de face a cada ~110 ms. */
+  async dado(ms = 1000) {
+    const p = palco(`<div class="dado">${"<i></i>".repeat(9)}</div>`), pts = [...p.querySelectorAll("i")];
+    const face = () => { const f = FACES[Math.floor(Math.random() * 6)]; pts.forEach((el, i) => el.classList.toggle("on", f.includes(i))); };
+    face(); const t = setInterval(face, 110);
+    await esperar(ms); clearInterval(t);
+  },
 
   async rodada(e, bloco, n) {
-    await fixacao(500);
-    palco('<div class="centro-msg">Você recebeu R$ 50</div>');
-    const ant = contarAntecipacoes(["f", "j"]);
+    palco(""); await esperar(500);                                   // intervalo entre rodadas
+    // Toques/cliques antes de as opções aparecerem contam como antecipações.
+    let antecipacoes = 0; const conta = () => antecipacoes++;
+    document.addEventListener("pointerdown", conta);
+    palco(`<div class="centro-msg">Você recebeu ${reais(50)}.</div>`);
     await esperar(1500);
+    await this.dado(1000);
+    document.removeEventListener("pointerdown", conta);
     const segura = `<div class="segura-txt">${this.textoSegura(e)}</div>`;
     const aposta = `<div class="barra"><div class="v" style="width:${e.p}%"></div><div class="r" style="width:${100 - e.p}%"></div></div>
       <div class="legenda"><span class="lv">${e.p}%</span> de chance de ficar com tudo<br><span class="lr">${100 - e.p}%</span> de chance de perder tudo</div>`;
     const [esq, dir] = e.pos === "esquerda" ? [segura, aposta] : [aposta, segura];
-    const tecl = sessao.dispositivo === "computador";
-    const rotF = tecl ? '<div class="tecla">tecla F</div>' : "", rotJ = tecl ? '<div class="tecla">tecla J</div>' : "";
-    const p = palco(`<div class="opcoes">
-      <div class="caixa" id="c-esq">${esq}${rotF}</div>
-      <div class="caixa" id="c-dir">${dir}${rotJ}</div></div>`);
+    const p = palco(`<div class="opcoes"><div class="caixa" id="c-esq">${esq}</div><div class="caixa" id="c-dir">${dir}</div></div>`);
     const inicio = await proximoQuadro();
-    const antecipacoes = ant();
-    const r = await aguardarResposta({ inicio, teclas: { f: "esq", j: "dir" },
-      alvos: [{ el: p.querySelector("#c-esq"), valor: "esq" }, { el: p.querySelector("#c-dir"), valor: "dir" }] });
-    const escolha = (r.valor === "esq") === (e.pos === "esquerda") ? "segura" : "aposta";
+    const r = await aguardarResposta({ inicio, teclas: {},
+      alvos: [{ el: p.querySelector("#c-esq"), valor: "esquerda" }, { el: p.querySelector("#c-dir"), valor: "direita" }] });
+    const escolha = r.valor === e.pos ? "segura" : "aposta";
     const ctrl = e.tipo === "controle";
     registrar({
       modo_resposta: r.modo, bloco, tipo_ensaio: e.tipo, ensaio_no_bloco: n, condicao: e.enq,
-      estimulo: `${this.textoSegura(e)} | aposta ${e.p}%`,
-      resposta: r.modo === "teclado" ? (r.valor === "esq" ? "F" : "J") : (r.valor === "esq" ? "toque_esq" : "toque_dir"),
+      estimulo: `${this.textoSegura(e)} | aposta ${e.p}%`, resposta: r.valor,
       resposta_correta: ctrl ? e.vant : "", correto: ctrl ? (escolha === e.vant ? 1 : 0) : "",
       tr_ms: r.tr_ms, antecipacoes, resposta_muito_rapida: r.tr_ms < 150 ? 1 : 0
     }, {
@@ -358,16 +379,16 @@ const TAREFA = {
 
   async executar() {
     const { treino, principal } = this.montarEnsaios();
-    const teclado = sessao.dispositivo === "computador";
-    await aviso("Instruções", `<p>Nesta tarefa você fará uma série de escolhas envolvendo dinheiro. O dinheiro é fictício, mas procure escolher como faria se fosse real.</p>
-      <p>Em cada rodada, você recebe uma quantia inicial e depois vê duas opções. Escolha a que preferir: ${teclado ? "tecla <strong>F</strong> para a opção da esquerda e tecla <strong>J</strong> para a da direita" : "toque na opção escolhida"}.</p>
-      <p>Não há respostas certas ou erradas. Responda assim que tiver decidido.</p>
-      <p>Antes de começar, você fará <strong>2 rodadas de treino</strong>.</p>`, "Começar o treino");
+    await aviso("Instruções", `<p>Nesta tarefa você fará uma série de escolhas que envolvem dinheiro. Imagine que você está em um jogo no estilo Banco Imobiliário ou Jogo da Vida; a cada rodada você receberá uma quantia e logo em seguida aparecerão duas opções que envolvem o valor recebido. Você deve optar por uma delas o mais rápido que puder.</p>
+      <p>As rodadas não são cumulativas, portanto, a decisão tomada em uma delas não está relacionada de nenhuma forma com as demais.</p>
+      <p>Antes de começar, você fará 2 rodadas de treino.</p>
+      <p class="suave">${sessao.dispositivo === "computador" ? "Para escolher, clique na opção." : "Para escolher, toque na opção."}</p>`, "Começar o treino");
     for (let i = 0; i < treino.length; i++) await this.rodada(treino[i], "treino", i + 1);
-    await aviso("Fim do treino", "<p>O treino acabou. Agora começam as rodadas para valer. Continue escolhendo como faria se o dinheiro fosse real.</p>", "Começar");
+    await aviso("Fim do treino", "<p>O treino acabou. Agora começam as rodadas para valer.</p>", "Começar");
     for (let i = 0; i < principal.length; i++) await this.rodada(principal[i], "principal", i + 1);
   }
 };
+
 </script>
 </body>
 </html>

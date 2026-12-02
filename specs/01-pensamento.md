@@ -143,3 +143,14 @@ Versão original: `ESPECIFICACAO.md` (spec 01 do pacote de trabalho). Versão v2
 - `Pensamento.docx` — proposta original do grupo (fundamentação, ficha técnica, ficha de hipóteses, Quadro 1). Todo o conteúdo operacional está transcrito acima; a fundamentação teórica completa (parágrafos de 1.1 e 1.2 do docx) está só no arquivo original.
 - `tarefa_enquadramento_2.html` — HTML que o grupo montou, **ainda não recebido** (ver P1). Usar apenas como referência visual.
 - Nenhum áudio ou imagem nesta tarefa.
+
+
+---
+
+## Adendo 02/12/2026 — ajustes do professor (versão da tarefa `1.1`)
+
+1. **Resposta:** só clique (computador) ou toque (celular/tablet) na opção. As teclas F e J foram retiradas, e as indicações de tecla sumiram das caixas. A coluna `resposta` passa a ser `esquerda` / `direita`; `modo_resposta` indica `mouse` ou `toque`.
+2. **Instrução** (texto do professor): "Nesta tarefa você fará uma série de escolhas que envolvem dinheiro. Imagine que você está em um jogo no estilo Banco Imobiliário ou Jogo da Vida; a cada rodada você receberá uma quantia e logo em seguida aparecerão duas opções que envolvem o valor recebido. Você deve optar por uma delas o mais rápido que puder. / As rodadas não são cumulativas, portanto, a decisão tomada em uma delas não está relacionada de nenhuma forma com as demais. / Antes de começar, você fará 2 rodadas de treino."
+3. **Sequência da rodada:** intervalo de 500 ms (tela vazia, no lugar da cruz de fixação) → "Você recebeu R$ 50,00." (1500 ms) → dado rolando (1000 ms, apenas ilustrativo, sem efeito no valor) → opções até a resposta. O TR continua contado do aparecimento das opções.
+4. **Linguagem das opções:** verbo no infinitivo e valores com centavos: "FICAR com R$ X,00" / "PERDER R$ Y,00". A legenda da aposta já usava o infinitivo ("ficar com tudo" / "perder tudo"). O debriefing foi ajustado da mesma forma.
+5. **Antecipações:** toques ou cliques durante "Você recebeu…" e o dado.
