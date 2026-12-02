@@ -99,3 +99,6 @@ O texto abaixo descreve a opção A; se a B for escolhida, só esta seção muda
 
 ## Receptor: equilíbrio de listas (02/12/2026)
 `apps-script.gs` ganhou `GET ?acao=lista&tarefa=<aba>&n=<listas>&id=<id_sessao>`, que devolve a lista com menos participantes (gravados na aba + reservas em andamento de até 30 min). Hoje só a tarefa 05 usa. Colar o código novo não muda nada nas outras tarefas; para Linguagem, depois de colar, publicar em **Implantar > Gerenciar implantações > editar (lápis) > Versão: Nova versão > Implantar**, para manter a mesma URL.
+
+## Monitor público de participantes (02/12/2026)
+`monitor/index.html` mostra, por atividade, só o número de participantes que concluíram, ou seja, o número de `id_sessao` distintos na aba da tarefa. Ele usa `GET ?acao=contagem&tarefa=<aba>` do receptor e se atualiza a cada 60 s. Cada planilha precisa do `apps-script.gs` atual, publicado como nova versão da mesma implantação. Planilha não atualizada aparece como "—".

@@ -56,6 +56,7 @@ function doPost(e) {
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.acao === 'lista') return resposta(escolherLista(p));
+  if (p.acao === 'contagem') return resposta(contarParticipantes(p));
   return resposta({ ok: true, mensagem: 'Receptor ativo.' });
 }
 
@@ -100,6 +101,24 @@ function escolherLista(p) {
     return { ok: false, erro: String(err) };
   } finally {
     lock.releaseLock();
+  }
+}
+
+/**
+ * Monitor público: GET ?acao=contagem&tarefa=<aba>
+ * Devolve só o número de participantes que concluíram (sessões distintas gravadas na aba). Nenhum dado de resposta.
+ */
+function contarParticipantes(p) {
+  try {
+    const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(String(p.tarefa || '').slice(0, 90));
+    if (!aba || aba.getLastRow() < 2) return { ok: true, participantes: 0 };
+    const cab = aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0];
+    const c = cab.indexOf('id_sessao');
+    if (c < 0) return { ok: true, participantes: 0 };
+    const ids = aba.getRange(2, c + 1, aba.getLastRow() - 1, 1).getValues().map(r => r[0]).filter(String);
+    return { ok: true, participantes: new Set(ids).size };
+  } catch (err) {
+    return { ok: false, erro: String(err) };
   }
 }
 

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitor de participantes — Psicologia Cognitiva UFRN 2026.2</title>
+<style>
+  :root { --fundo:#F1F3F6; --cartao:#fff; --borda:#D7DCE2; --texto:#1F2937; --suave:#6B7280; --primaria:#C97A0A; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--fundo); color:var(--texto); }
+  main { max-width:880px; margin:0 auto; padding:32px 18px 40px; }
+  .eyebrow { text-transform:uppercase; letter-spacing:.12em; font-size:.78rem; color:var(--primaria); font-weight:700; text-align:center; }
+  h1 { text-align:center; margin:6px 0 6px; font-size:clamp(1.5rem,4.5vw,2rem); }
+  .sub { text-align:center; color:var(--suave); margin:0 0 26px; }
+  .grade { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+  .card { background:var(--cartao); border:1px solid var(--borda); border-radius:14px; padding:18px 18px 16px; display:flex; flex-direction:column; gap:6px; }
+  .card .nome { font-weight:700; font-size:1.05rem; }
+  .card .n { font-size:2.6rem; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .card .rot { color:var(--suave); font-size:.9rem; }
+  .card a { color:var(--primaria); font-size:.88rem; text-decoration:none; margin-top:4px; }
+  .card.erro .n { color:var(--suave); font-size:1.6rem; }
+  .rodape { text-align:center; color:var(--suave); font-size:.88rem; margin-top:26px; line-height:1.6; }
+</style></head>
+<body><main>
+  <div class="eyebrow">Psicologia Cognitiva · UFRN 2026.2</div>
+  <h1>Participantes por atividade</h1>
+  <p class="sub">Número de pessoas que concluíram cada atividade. Atualiza sozinho a cada minuto.</p>
+  <div class="grade" id="grade"></div>
+  <p class="rodape" id="hora">Carregando…</p>
+  <p class="rodape">Conta apenas participações concluídas e enviadas. Nenhuma resposta individual é exibida.</p>
+</main>
+<script>
+const ATIVIDADES = [
+ {
+  "nome": "Pensamento",
+  "pasta": "01-pensamento",
+  "tarefa": "pensamento_enquadramento",
+  "url": "https://script.google.com/macros/s/AKfycbw13W6Bm9pp0LwVBTp-xibCRJrU8qLMtWxwCkDt7Kz44oiIGki-m3_qDvgsTN75rJj7/exec"
+ },
+ {
+  "nome": "Atenção",
+  "pasta": "02-atencao",
+  "tarefa": "atencao_stroop",
+  "url": "https://script.google.com/macros/s/AKfycbzYKs4J-Yna56PlgLj9nXRYwHHIJfPB4K0etYx23Otw31gRUE-WQk856NIbkHKL1jJOzg/exec"
+ },
+ {
+  "nome": "Funções Executivas",
+  "pasta": "03-funcoes-executivas",
+  "tarefa": "fe_gonogo",
+  "url": "https://script.google.com/macros/s/AKfycbxO-MrEIoNukjxXcsUvtaCzp8MgbRFYaWX4d_8rINYLimBfG-NhWsiAZcai9Kc0G_YT/exec"
+ },
+ {
+  "nome": "Inteligência",
+  "pasta": "04-inteligencia",
+  "tarefa": "inteligencia_analogias",
+  "url": "https://script.google.com/macros/s/AKfycbyKORyxsriS7AD12VIGzSp42ZkkdUS9lOcKxe7AcA6c0rs1GyCY7t1EuUP917xePNeLFA/exec"
+ },
+ {
+  "nome": "Linguagem",
+  "pasta": "05-linguagem",
+  "tarefa": "linguagem_frases",
+  "url": "https://script.google.com/macros/s/AKfycbzmPPYmR5VJ36oRJC2RTOaj5GfglcbzPIGF-dYRxDlo9T9wEQEFLn0TdtKSMXVcztBM/exec"
+ },
+ {
+  "nome": "Memória",
+  "pasta": "06-memoria",
+  "tarefa": "memoria_aprendizagem",
+  "url": "https://script.google.com/macros/s/AKfycbxb0CDfK9Q88s04NK4opNOzXUeMXXNJQN3szaRvNRVOyXjFCMiRJ5Pnryx20V4dW5HEVA/exec"
+ },
+ {
+  "nome": "Percepção",
+  "pasta": "07-percepcao",
+  "tarefa": "percepcao_navon2",
+  "url": "https://script.google.com/macros/s/AKfycbyQEpGVhZOsxM6oAqUYKEexUR-XDudr4ghNN9OkU0hV7C3XoPk3KD0Tf0qmL-UmiHCk/exec"
+ }
+];
+const BASE = "https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/";
+const grade = document.getElementById("grade");
+ATIVIDADES.forEach((a, i) => grade.insertAdjacentHTML("beforeend",
+  `<div class="card" id="c${i}"><div class="nome">${a.nome}</div><div class="n">…</div><div class="rot">participantes</div>
+   <a href="${BASE}${a.pasta}/" target="_blank" rel="noopener">Link da atividade ↗</a></div>`));
+async function contar(a) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await (await fetch(`${a.url}?acao=contagem&tarefa=${encodeURIComponent(a.tarefa)}&t=${Date.now()}`, { signal: ctl.signal })).json();
+    return typeof r.participantes === "number" ? r.participantes : null;
+  } catch (e) { return null; } finally { clearTimeout(to); }
+}
+async function atualizar() {
+  const res = await Promise.all(ATIVIDADES.map(contar));
+  res.forEach((n, i) => {
+    const c = document.getElementById("c" + i);
+    if (n === null) { if (!c.dataset.ok) { c.classList.add("erro"); c.querySelector(".n").textContent = "—"; c.querySelector(".rot").textContent = "sem resposta da planilha"; } return; }
+    c.dataset.ok = 1; c.classList.remove("erro");
+    c.querySelector(".n").textContent = n; c.querySelector(".rot").textContent = n === 1 ? "participante" : "participantes";
+  });
+  document.getElementById("hora").textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+atualizar(); setInterval(atualizar, 60000);
+</script></body></html>
