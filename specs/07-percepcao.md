@@ -220,3 +220,24 @@ O restante da fundamentação do grupo (percepção versus sensação, psicofís
 11. **Hipóteses e análise:** hipótese principal definida na etapa 3 (G+L− vs G−L+); análises complementares detalhadas (precedência global, interferência assimétrica calculada só com respostas "não", consistência); texto da hipótese e da fundamentação do grupo incluídos na íntegra.
 12. **Pendências:** P1–P5 resolvidas; acrescentadas P6 (devolutiva ao grupo) e P7 (ajustes editoriais), em aberto e não bloqueantes.
 13. **Novas seções:** 11 (itens [SUGERIDO] que aguardam aceite), 12 (arquivos complementares) e 13 (este histórico). Acrescentadas as matrizes 5 × 7 das letras.
+
+## Adendo 02/12/2026 — reformulação pelo protocolo do grupo (v2.0, slug `percepcao_navon2`)
+
+Implementa o "Protocolo experimental digital — Processamento global e local de Navon" v1.0 do grupo, que substitui o desenho de 3 etapas (global/local/qualquer) da v1.0.
+
+- **Estímulos:** H e O em dois níveis (configurações `HH`, `OO`, `HO`, `OH`), desenhados em SVG, sem depender de fonte. A pergunta é "Qual era a letra GRANDE/PEQUENA?" e a resposta é H ou O.
+- **Tentativa:** pista (GRANDE/PEQUENA + cruz) 150 ms → estímulo → máscara (traços de H e O em grade densa) 80 ms → pergunta com janela de 900 ms → 1 quadro em branco. Durações sincronizadas a `requestAnimationFrame`. A taxa de atualização é medida no início, e cada duração vira um número de quadros (por exemplo, 5 quadros = 83,3 ms para a máscara a 60 Hz). Gravam-se a duração planejada, a programada e a efetiva, além dos quadros perdidos.
+- **Volume:** treino de 8 tentativas (400 ms, com feedback Correto/Incorreto/Sem resposta).
+  - E1: 7 blocos decrescentes (233,3 → 33,3 ms) × 16 tentativas. Cada combinação de configuração e nível-alvo aparece 2 vezes por bloco.
+  - E2: 166,7 ms, condições A–D (tamanho × espaçamento) × 8 tentativas. Cada quarto da sequência tem 2 tentativas de cada condição.
+  - Total de 152 tentativas.
+  - Ordem embaralhada com semente sorteada por sessão (coluna `semente`), com no máximo 3 respostas corretas iguais seguidas.
+- **Resposta (padrão das outras tarefas):** no computador, teclas H e O; no celular e no tablet, botões H e O fixos na parte de baixo, ativos só na tela de pergunta. Pressionar uma tecla ou tocar a tela antes da pergunta conta como antecipação. As telas de instrução avançam pelo botão ou, no computador, pela barra de espaço. No computador, a tela cheia é pedida ao começar o treino.
+- **Teto de 240 s:** o cronômetro começa no início do treino, depois de lida a instrução inicial. As instruções das partes 1 e 2 contam dentro do teto. Nenhuma tentativa começa se o pior caso dela ultrapassar o teto. Se o tempo acabar, aparece a mensagem "Tempo da sessão encerrado" e grava-se `motivo_encerramento = limite_tempo`. Não há `instruction_timeout`: a pessoa não é empurrada para a frente sem confirmar a instrução. Na simulação, com respostas entre 250 e 650 ms, a parte ativa durou cerca de 140 s.
+- **Geometria (editável em `CONFIG`):** altura global Hg = min(360 px; 62% da altura útil), constante em todas as condições.
+  - E1: grade 5×7, glifo de 0,10·Hg.
+  - E2: espaçamento "distante" = grade 5×7 (centros a Hg/6); "próximo" = grade 9×13 (centros a Hg/12); glifo "pequeno" = 0,0375·Hg; "grande" = 0,075·Hg.
+  - Exemplo com Hg = 360 px: glifos de 13,5 px e 27 px; centros a 60 px e 30 px.
+  - **Confundimento registrado:** com o contorno global fixo, aproximar os glifos exige mais elementos (H: 17 → 33; O: 16 → 36; coluna `n_locais`). Isso está registrado, não corrigido, como o próprio protocolo admite.
+- **Colunas extras:** `experimento`, `ensaio_no_experimento`, `bloco_e1`, `semente`, `letra_global`, `letra_local`, `configuracao`, `congruencia`, `nivel_alvo`, `exposicao_planejada_ms`, `exposicao_quadros`, `exposicao_programada_ms`, `exposicao_efetiva_ms`, `pista_*`, `mascara_*`, `condicao_espacial` (fixa/A–D), `tamanho_local`, `espacamento`, `altura_glifo_px`, `largura_glifo_px`, `espacamento_centros_px`, `n_locais`, `largura_global_px`, `altura_global_px`, `taxa_atualizacao_hz`, `duracao_quadro_ms`, `quadros_perdidos`, `inicio_ensaio_ms`, `inicio_estimulo_ms`, `inicio_resposta_ms`, `fim_ensaio_ms`, `ensaio_completo`, `largura_janela`, `altura_janela`, `dpr`, `tela_cheia`, `motivo_encerramento`, `ensaios_previstos`, `ensaios_concluidos`, `ensaios_e1_concluidos`, `ensaios_e2_concluidos`, `duracao_sessao_ativa_ms`.
+- **[A AVALIAR NO PILOTO]:** 150 ms pode ser pouco para ler GRANDE/PEQUENA (a pergunta repete o nível depois, então a pessoa não fica sem saber); 900 ms de janela pode gerar muitas omissões no celular; a 33,3 ms (2 quadros) o desempenho deve ficar perto do acaso.
