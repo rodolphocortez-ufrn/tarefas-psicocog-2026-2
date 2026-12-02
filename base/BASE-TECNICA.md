@@ -102,3 +102,6 @@ O texto abaixo descreve a opção A; se a B for escolhida, só esta seção muda
 
 ## Monitor público de participantes (02/12/2026)
 `monitor/index.html` mostra, por atividade, só o número de participantes que concluíram, ou seja, o número de `id_sessao` distintos na aba da tarefa. Ele usa `GET ?acao=contagem&tarefa=<aba>` do receptor e se atualiza a cada 60 s. Cada planilha precisa do `apps-script.gs` atual, publicado como nova versão da mesma implantação. Planilha não atualizada aparece como "—".
+
+## Tela final (02/12/2026)
+Removidos o texto explicativo (debriefing) e o código da participação na tela final. Todas as atividades mostram só: "Obrigado por contribuir com nosso processo de aprendizagem!" e "Ass.: Todos que fazem parte da turma de Psicologia Cognitiva do Departamento de Psicologia da UFRN (2026.2)", além do contato. O campo `debriefing` de cada tarefa continua no código, mas não é exibido. Em Funções Executivas, quem não passa no filtro de cores vê uma tela "Tarefa encerrada" explicando o motivo.

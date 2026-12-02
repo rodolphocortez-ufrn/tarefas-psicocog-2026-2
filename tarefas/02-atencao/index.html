@@ -155,10 +155,8 @@
 </div></section>
 
 <section class="tela" id="t-fim"><div class="cartao">
-  <div class="eyebrow">Atividade concluída</div>
-  <h1>Obrigado pela participação!</h1><div id="fim-corpo"></div>
-  <p class="suave">Seus dados foram registrados. Você já pode fechar esta página.</p>
-  <p class="suave" id="fim-codigo"></p>
+  <h1 style="text-align:center">Obrigado por contribuir com nosso processo de aprendizagem!</h1>
+  <p class="suave" style="text-align:center">Ass.: Todos que fazem parte da turma de Psicologia Cognitiva do Departamento de Psicologia da UFRN (2026.2)</p>
   <div class="rodape">Contato: rodolpho.cortez@ufrn.br</div>
 </div></section>
 
@@ -280,8 +278,7 @@ async function enviar() {
   }
   if (ok) {
     try { localStorage.removeItem("pendente_" + TAREFA.slug + "_" + sessao.id_sessao); } catch (e) {}
-    emAndamento = false; mostrar("#t-fim"); $("#fim-corpo").innerHTML = TAREFA.debriefing || "";
-    $("#fim-codigo").textContent = "Código da participação: " + sessao.id_sessao + (confirmado ? "" : " · envio não confirmado");
+    emAndamento = false; mostrar("#t-fim");
   } else {
     $("#envio-titulo").textContent = "Não foi possível enviar agora";
     $("#envio-msg").textContent = "Verifique sua conexão e tente de novo. Se não funcionar, baixe o arquivo com suas respostas e envie para quem te convidou.";
