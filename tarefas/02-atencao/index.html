@@ -79,6 +79,19 @@
                 font-size:clamp(15px, min(5vh, 2.8vw), 32px); cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent;
                 touch-action:manipulation; }
   .grade span.marcado { color:#000 !important; }
+  /* Ajustes da grade: altura pela área visível real (dvh) e margem no topo, para a 1ª linha não ficar sob a barra do navegador */
+  .cancel { padding-top:max(18px, env(safe-area-inset-top)); }
+  .grade { grid-template-rows:repeat(10,1fr); height:min(calc(100vh - 150px), 600px); height:min(calc(100dvh - 150px), 600px); }
+  .grade span { font-size:clamp(14px, min(4.2vh, 2.8vw), 30px); }
+  #terminei { min-height:40px; padding:8px 20px; }
+  .lateral { display:flex; align-items:center; gap:16px; }
+  /* Celular deitado: modelo e botão ao lado da grade, para sobrar altura */
+  @media (orientation:landscape) and (max-height:520px) {
+    .cancel { flex-direction:row; align-items:stretch; width:100vw; padding:max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 10px max(10px, env(safe-area-inset-left)); }
+    .lateral { display:flex; flex-direction:column; justify-content:space-between; align-items:center; gap:10px; }
+    .modelo { flex-direction:column; gap:6px; }
+    .grade { flex:1; height:calc(100vh - 24px); height:calc(100dvh - 24px); }
+  }
 
 </style>
 </head>
@@ -314,14 +327,15 @@ const CORES = [
   { nome: "verde",    palavra: "VERDE",    hex: "#15803D" },
   { nome: "amarelo",  palavra: "AMARELO",  hex: "#EAB308" }
 ];
-/* Grade fixa (8 linhas × 15 colunas) da etapa de atenção seletiva: igual para todos os participantes.
-   Gerada uma vez com semente fixa; 5 ou 6 alvos ("b" azul) por linha, 44 no total. */
-const GRADE = [["b:azul", "b:amarelo", "b:azul", "d:vermelho", "b:azul", "p:amarelo", "d:vermelho", "p:amarelo", "p:vermelho", "b:azul", "q:vermelho", "q:amarelo", "d:vermelho", "p:vermelho", "b:azul"], ["d:vermelho", "b:azul", "b:azul", "p:azul", "d:verde", "b:azul", "q:azul", "q:vermelho", "d:verde", "d:verde", "b:azul", "b:azul", "q:azul", "b:azul", "q:amarelo"], ["q:verde", "p:azul", "q:verde", "b:azul", "b:azul", "d:vermelho", "b:azul", "b:azul", "b:azul", "d:verde", "b:azul", "d:verde", "d:azul", "b:verde", "p:verde"], ["q:vermelho", "b:vermelho", "b:azul", "b:azul", "q:amarelo", "b:azul", "b:azul", "b:azul", "q:amarelo", "p:amarelo", "q:verde", "q:azul", "p:amarelo", "p:azul", "p:azul"], ["q:verde", "d:azul", "b:vermelho", "q:amarelo", "b:azul", "b:azul", "b:azul", "q:vermelho", "b:vermelho", "q:vermelho", "q:amarelo", "b:azul", "b:azul", "b:azul", "p:verde"], ["b:azul", "p:amarelo", "q:amarelo", "q:vermelho", "b:azul", "p:verde", "b:azul", "b:azul", "d:verde", "q:verde", "d:vermelho", "d:amarelo", "b:azul", "b:amarelo", "b:vermelho"], ["q:azul", "b:azul", "p:verde", "d:vermelho", "d:vermelho", "p:azul", "d:amarelo", "b:amarelo", "b:azul", "b:amarelo", "d:verde", "b:azul", "b:azul", "b:azul", "q:amarelo"], ["q:azul", "p:azul", "b:vermelho", "b:azul", "p:verde", "b:amarelo", "b:azul", "q:verde", "d:verde", "b:azul", "b:azul", "q:amarelo", "b:azul", "b:azul", "p:verde"]];
+/* Grade fixa (10 linhas × 15 colunas) da etapa de atenção seletiva: igual para todos os participantes.
+   Gerada uma vez com semente fixa; 4 ou 5 alvos ("b" azul) por linha, 45 no total; p, q e d em azul
+   aparecem com peso maior entre os distratores. */
+const GRADE = [["b:azul", "b:vermelho", "b:azul", "p:verde", "b:azul", "p:verde", "q:vermelho", "q:amarelo", "d:amarelo", "b:azul", "d:azul", "p:azul", "q:amarelo", "d:azul", "b:azul"], ["q:verde", "p:verde", "d:azul", "q:vermelho", "b:azul", "b:azul", "p:azul", "q:amarelo", "d:azul", "d:amarelo", "b:azul", "q:azul", "p:azul", "b:azul", "p:verde"], ["q:vermelho", "b:verde", "p:azul", "b:azul", "d:azul", "p:amarelo", "b:azul", "b:azul", "q:azul", "d:vermelho", "q:azul", "d:verde", "b:azul", "b:azul", "q:azul"], ["b:azul", "q:azul", "q:azul", "p:azul", "b:azul", "q:azul", "d:azul", "b:azul", "d:verde", "p:azul", "b:vermelho", "q:amarelo", "b:azul", "p:azul", "q:amarelo"], ["d:verde", "p:verde", "q:azul", "p:azul", "p:azul", "b:amarelo", "d:azul", "b:azul", "p:azul", "b:azul", "b:azul", "b:azul", "b:vermelho", "p:verde", "q:vermelho"], ["q:verde", "p:azul", "p:amarelo", "p:amarelo", "p:verde", "p:azul", "b:azul", "p:vermelho", "q:azul", "b:azul", "b:azul", "p:vermelho", "b:azul", "p:verde", "b:azul"], ["q:azul", "q:vermelho", "b:azul", "q:azul", "b:vermelho", "b:azul", "b:azul", "p:vermelho", "d:verde", "d:vermelho", "d:azul", "p:vermelho", "b:azul", "b:amarelo", "d:amarelo"], ["b:azul", "d:azul", "q:azul", "d:azul", "b:azul", "q:azul", "b:azul", "d:azul", "q:azul", "q:amarelo", "b:azul", "b:azul", "p:verde", "b:amarelo", "b:vermelho"], ["b:azul", "q:azul", "b:azul", "p:verde", "p:azul", "b:amarelo", "q:amarelo", "p:vermelho", "p:azul", "q:verde", "b:azul", "q:azul", "b:azul", "q:azul", "b:azul"], ["d:vermelho", "b:azul", "p:verde", "d:vermelho", "b:azul", "b:vermelho", "d:amarelo", "b:verde", "q:verde", "q:vermelho", "q:amarelo", "q:azul", "b:azul", "d:azul", "b:azul"]];
 const COR_HEX = Object.fromEntries(CORES.map(c => [c.nome, c.hex]));
 
 const TAREFA = {
   slug: "atencao_stroop",
-  versao: "1.1",
+  versao: "1.2",
   titulo: "Tarefa de cores e palavras",
   duracao: "cerca de 5 minutos",
   somenteComputador: false,
@@ -403,7 +417,7 @@ const TAREFA = {
   async executar() {
     const { treino, principal } = this.montarEnsaios();
     const tecl = sessao.dispositivo === "computador";
-    await aviso("Instruções", `<p>Na tela aparecerá uma palavra escrita em uma determinada cor. Sua tarefa é identificar a <strong>COR DA LETRA</strong>, ignorando o significado da palavra.</p>
+    await aviso("Etapa 1 de 2 — Cores e palavras", `<p>Na tela aparecerá uma palavra escrita em uma determinada cor. Sua tarefa é identificar a <strong>COR DA LETRA</strong>, ignorando o significado da palavra.</p>
       <p>Abaixo da palavra há 4 quadrados coloridos, sempre na mesma posição. ${sessao.dispositivo === "computador" ? "Clique" : "Toque"} no quadrado da cor em que a palavra está escrita, o mais rápido que puder.</p>
       <p class="suave">Se você tem dificuldade para distinguir cores, esta tarefa pode não ser adequada.</p>
       <p>Primeiro faremos um treino curto, com aviso de acerto e erro.</p>`, "Começar o treino");
@@ -412,6 +426,10 @@ const TAREFA = {
     await aviso("O treino acabou", "<p>Agora começa para valer. A partir daqui você <strong>não receberá mais aviso</strong> de acerto ou erro.</p><p>Lembre-se: escolha a cor da <strong>letra</strong>, o mais rápido que puder.</p>", "Começar");
     this.montarTela();
     for (let i = 0; i < principal.length; i++) await this.ensaio(principal[i], "principal", i + 1, "experimental");
+    // Transição: a palavra some, pausa curta e aviso de etapa concluída antes das novas instruções.
+    this.area.innerHTML = ""; await esperar(600);
+    palco('<div class="cartao" style="text-align:center;max-width:460px"><div class="eyebrow">Etapa 1 de 2</div><h1>Etapa concluída ✓</h1><p class="suave">Prepare-se para a próxima etapa.</p></div>');
+    await esperar(1800);
     await this.atencaoSeletiva();
   },
 
@@ -419,7 +437,7 @@ const TAREFA = {
   extras(x) {
     return Object.assign({ palavra: "", cor_fonte: "", posicao_correta: "", linha: "", coluna: "", posicao_leitura: "", letra: "", cor_letra: "",
       alvo: "", intervalo_acerto_anterior_ms: "", acertos: "", erros: "", omissoes: "", omissoes_ate_mais_distante: "",
-      alvos_total: "", tr_inicial_ms: "", ultimo_marcado: "", mais_distante_marcado: "", orientacao: "" }, x);
+      alvos_total: "", tr_inicial_ms: "", ultimo_marcado: "", mais_distante_marcado: "", orientacao: "", encerramento: "", duracao_busca_ms: "" }, x);
   },
 
   /* Aparelho de toque na vertical: pede para girar (pode seguir assim mesmo). */
@@ -437,19 +455,25 @@ const TAREFA = {
 
   async atencaoSeletiva() {
     const toque = sessao.dispositivo !== "computador";
-    await aviso("Atenção seletiva", `<p>Agora você verá uma série de letras na próxima tela. Toda vez que você encontrar uma letra <strong>"b"</strong> na cor <strong style="color:${COR_HEX.azul}">azul</strong>, você deve ${toque ? "tocar" : "clicar"} nela.</p>
-      <p>Você deve seguir procurando a cada linha, não devendo buscar aleatoriamente. Você terá <strong>1 min</strong> para isso.</p>
+    await aviso("Etapa 2 de 2 — Atenção seletiva", `<p>Agora você verá uma série de letras na próxima tela. Toda vez que você encontrar uma letra <strong>"b"</strong> na cor <strong style="color:${COR_HEX.azul}">azul</strong>, você deve ${toque ? "tocar" : "clicar"} nela.</p>
+      <p>Você deve seguir procurando a cada linha, não devendo buscar aleatoriamente. Você terá <strong>45 segundos</strong> para isso. Se terminar antes, ${toque ? "toque" : "clique"} em <strong>Terminei</strong>.</p>
       ${toque ? "<p>Se você estiver utilizando um celular, você deve colocar na posição horizontal (atenção para a configuração de bloqueio de rotação do seu celular).</p>" : ""}`, "Começar");
     await this.pedirHorizontal();
     const orientacao = innerWidth > innerHeight ? "horizontal" : "vertical";
     const itens = GRADE.flat().map((c, i) => { const [letra, cor] = c.split(":"); return { i, linha: Math.floor(i / 15) + 1, coluna: i % 15 + 1, letra, cor, alvo: c === "b:azul" }; });
-    const p = palco(`<div class="cancel"><div class="modelo">Procure: <span class="alvo" style="color:${COR_HEX.azul}">b</span></div>
+    const nAlvos = itens.filter(it => it.alvo).length;
+    const p = palco(`<div class="cancel"><div class="lateral"><div class="modelo">Procure: <span class="alvo" style="color:${COR_HEX.azul}">b</span></div><button class="btn sec" id="terminei">Terminei</button></div>
       <div class="grade">${itens.map(it => `<span data-i="${it.i}" style="color:${COR_HEX[it.cor]}">${it.letra}</span>`).join("")}</div></div>`);
     const spans = [...p.querySelectorAll(".grade span")];
     const inicio = await proximoQuadro();
     const marcados = [];                       // na ordem dos cliques
     let ultimoAcerto = inicio;
+    let encerramento = "tempo", fimBusca = null;
     await new Promise(res => {
+      const grade = p.querySelector(".grade");
+      let timer;
+      const encerrar = motivo => { if (fimBusca) return; fimBusca = performance.now(); encerramento = motivo;
+        grade.removeEventListener("pointerdown", clicar); clearTimeout(timer); res(); };
       const clicar = e => {
         e.preventDefault();
         const el = e.target.closest("span"); if (!el || el.classList.contains("marcado")) return;
@@ -463,9 +487,11 @@ const TAREFA = {
           this.extras({ linha: it.linha, coluna: it.coluna, posicao_leitura: it.i + 1, letra: it.letra, cor_letra: it.cor, alvo: it.alvo ? 1 : 0,
             intervalo_acerto_anterior_ms: it.alvo ? ms(t - ultimoAcerto) : "", orientacao }));
         if (it.alvo) ultimoAcerto = t;
+        if (marcados.filter(m => m.alvo).length === nAlvos) encerrar("todos_os_alvos");
       };
-      p.querySelector(".grade").addEventListener("pointerdown", clicar);
-      setTimeout(() => { p.querySelector(".grade").removeEventListener("pointerdown", clicar); res(); }, 60000);
+      grade.addEventListener("pointerdown", clicar);
+      p.querySelector("#terminei").onclick = () => encerrar("botao_terminei");
+      timer = setTimeout(() => encerrar("tempo"), 45000);
     });
     // Resumo: acertos, erros e omissões (alvos não marcados antes do último estímulo marcado, na ordem de leitura).
     const marcadosSet = new Set(marcados.map(m => m.i));
@@ -478,9 +504,9 @@ const TAREFA = {
       estimulo: "grade 8x15, alvo b azul", resposta: "", resposta_correta: "", correto: "", tr_ms: "", sem_resposta: marcados.length ? 0 : 1,
       antecipacoes: 0, resposta_muito_rapida: "" },
       this.extras({ acertos, erros: marcados.length - acertos, omissoes: omissoesAte(ultimo), omissoes_ate_mais_distante: omissoesAte(maisDistante),
-        alvos_total: itens.filter(it => it.alvo).length, tr_inicial_ms: trInicial ? trInicial.tr_ms : "",
+        alvos_total: nAlvos, encerramento, duracao_busca_ms: Math.round(fimBusca - inicio), tr_inicial_ms: trInicial ? trInicial.tr_ms : "",
         ultimo_marcado: ultimo + 1 || "", mais_distante_marcado: maisDistante + 1 || "", orientacao }));
-    palco('<div class="centro-msg">Tempo esgotado</div>'); await esperar(1200);
+    palco(`<div class="centro-msg">${encerramento === "tempo" ? "Tempo esgotado" : "Etapa concluída"}</div>`); await esperar(1200);
   }
 };
 

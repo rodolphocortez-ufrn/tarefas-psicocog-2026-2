@@ -227,3 +227,29 @@ Grade (b = alvo "b" azul; demais: letra·cor):
 | 6 | **b** p·ama q·ama q·ver **b** p·ver **b** **b** d·ver q·ver d·ver d·ama **b** b·ama b·ver | 5 |
 | 7 | q·azu **b** p·ver d·ver d·ver p·azu d·ama b·ama **b** b·ama d·ver **b** **b** **b** q·ama | 5 |
 | 8 | q·azu p·azu b·ver **b** p·ver b·ama **b** q·ver d·ver **b** **b** q·ama **b** **b** p·ver | 6 |
+
+
+---
+
+## Atualização 02/12/2026 (versão da tarefa `1.2`)
+
+- **Grade:** 10 linhas × 15 colunas, 4 ou 5 alvos por linha (45 no total). Entre os distratores, p, q e d em azul têm peso 3 no sorteio (44 dos 105 distratores são azuis). Continua fixa e igual para todos. Esta grade substitui a de 8 linhas do adendo anterior.
+- **Tempo:** 45 segundos.
+- **Encerramento antecipado:** botão **Terminei** ao lado do modelo; a busca também termina sozinha se todos os 45 alvos forem marcados. Novas colunas no resumo: `encerramento` (`tempo` / `botao_terminei` / `todos_os_alvos`) e `duracao_busca_ms`. Instrução acrescida de "Se terminar antes, toque/clique em Terminei."
+- **Transição Stroop → atenção seletiva:** a última palavra some, pausa de 600 ms, cartão "Etapa 1 de 2 — Etapa concluída ✓" por 1,8 s e só então as instruções, agora tituladas "Etapa 2 de 2 — Atenção seletiva" (a primeira passou a "Etapa 1 de 2 — Cores e palavras").
+- **Celular:** a 1ª linha podia ficar sob a barra do navegador (no celular deitado, um toque perto do topo da tela é capturado pelo navegador). A grade agora usa a altura visível real da tela e uma margem de segurança no topo; com o celular deitado, o modelo e o botão Terminei vão para a lateral, deixando a grade com toda a altura. Teste automático confirmou a 1ª linha visível e clicável em computador, celular deitado e celular em pé.
+
+Grade vigente (b = alvo "b" azul; demais: letra·cor):
+
+| linha | itens (colunas 1–15) | alvos |
+|---|---|---|
+| 1 | **b** b·ver **b** p·ver **b** p·ver q·ver q·ama d·ama **b** d·azu p·azu q·ama d·azu **b** | 5 |
+| 2 | q·ver p·ver d·azu q·ver **b** **b** p·azu q·ama d·azu d·ama **b** q·azu p·azu **b** p·ver | 4 |
+| 3 | q·ver b·ver p·azu **b** d·azu p·ama **b** **b** q·azu d·ver q·azu d·ver **b** **b** q·azu | 5 |
+| 4 | **b** q·azu q·azu p·azu **b** q·azu d·azu **b** d·ver p·azu b·ver q·ama **b** p·azu q·ama | 4 |
+| 5 | d·ver p·ver q·azu p·azu p·azu b·ama d·azu **b** p·azu **b** **b** **b** b·ver p·ver q·ver | 4 |
+| 6 | q·ver p·azu p·ama p·ama p·ver p·azu **b** p·ver q·azu **b** **b** p·ver **b** p·ver **b** | 5 |
+| 7 | q·azu q·ver **b** q·azu b·ver **b** **b** p·ver d·ver d·ver d·azu p·ver **b** b·ama d·ama | 4 |
+| 8 | **b** d·azu q·azu d·azu **b** q·azu **b** d·azu q·azu q·ama **b** **b** p·ver b·ama b·ver | 5 |
+| 9 | **b** q·azu **b** p·ver p·azu b·ama q·ama p·ver p·azu q·ver **b** q·azu **b** q·azu **b** | 5 |
+| 10 | d·ver **b** p·ver d·ver **b** b·ver d·ama b·ver q·ver q·ver q·ama q·azu **b** d·azu **b** | 4 |
