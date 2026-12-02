@@ -221,7 +221,7 @@ Cuidados para a análise do piloto: (1) nenhum item passou pelo pré-teste de as
 
 - **Itens:** substituídos pelos do documento do grupo "Questões cognitiva associações — revisão". Treino = as 2 questões-exemplo (GATO→MIAR / CÃO→?, baixa; ADVOGADO→CLIENTE / MÉDICO→?, alta). Bloco principal: 7 fáceis (`F1`–`F7`, condição `baixa`) e 7 difíceis (`D1`–`D7`, condição `alta`). A correta é a marcada em negrito pelo grupo; os distratores são os do grupo.
 - **F3 (COMER→BISCOITO / PEDALAR→?)** veio sem alternativa em negrito; assumida **Bicicleta** [A CONFIRMAR COM O GRUPO].
-- **D4 (CERTIDÃO DE NASCIMENTO→BEBÊ / CERTIDÃO DE CASAMENTO→?)**: correta do grupo = **Adulto**; "Casal" é um distrator forte e defensável [A CONFIRMAR COM O GRUPO].
+- **D4 (CERTIDÃO DE NASCIMENTO→BEBÊ / CERTIDÃO DE CASAMENTO→?)**: **Adulto** e **Casal** são ambas corretas [DECIDIDO pelo professor, v2.1]. `resposta_correta` grava `Adulto|Casal`; `correto` = 1 para qualquer uma das duas. Restam 2 opções corretas em 3, então este item tem chance de acerto ao acaso de 2/3 (vale considerar na análise por item).
 - **Apresentação:** matriz 2×3, com A → B na linha de cima e C → ? embaixo; o "?" fica num quadro tracejado. No treino, o quadro mostra a resposta correta depois da confirmação. A coluna `estimulo` passa a ser gravada como `A → B / C → ?`.
 - **Resposta só por clique ou toque:** removidos as teclas 1/2/3 e Enter, a dica de teclado e a menção a eles nas instruções. `antecipacoes` passa a contar cliques ou toques durante a fixação.
 - Mantidos a ordem aleatória dos 14 itens, a posição da correta equilibrada 5-5-4 e a seleção em dois passos (escolher e depois "Avançar").

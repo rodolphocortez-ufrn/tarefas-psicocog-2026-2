@@ -310,6 +310,7 @@ document.addEventListener("DOMContentLoaded", () => {
    ===================================================================== */
 /* Itens do grupo (documento "Questões cognitiva associações — revisão", 02/12/2026). A primeira alternativa é
    a correta (em negrito no documento); as demais são os distratores do grupo. Treino = as 2 questões-exemplo.
+   aceitas = mais de uma resposta considerada correta (D4: Adulto ou Casal, decisão do professor em 02/12/2026).
    F3 (PEDALAR) veio sem negrito no documento: assumida "Bicicleta". */
 const ITENS = [
   { id: "T1", condicao: "baixa", a: "GATO", b: "MIAR", c: "CÃO", alts: ["Latir", "Correr", "Morder"], treino: true },
@@ -324,7 +325,7 @@ const ITENS = [
   { id: "D1", condicao: "alta", a: "ALEGRIA", b: "AMARELO", c: "TRISTEZA", alts: ["Azul", "Verde", "Preto"] },
   { id: "D2", condicao: "alta", a: "PREFEITO", b: "CIDADE", c: "PRESIDENTE", alts: ["País", "Governo", "Estados"] },
   { id: "D3", condicao: "alta", a: "DIVISÃO", b: "SUBTRAÇÃO", c: "MULTIPLICAÇÃO", alts: ["Soma", "Potenciação", "Radiciação"] },
-  { id: "D4", condicao: "alta", a: "CERTIDÃO DE NASCIMENTO", b: "BEBÊ", c: "CERTIDÃO DE CASAMENTO", alts: ["Adulto", "Casal", "Adolescente"] },
+  { id: "D4", condicao: "alta", a: "CERTIDÃO DE NASCIMENTO", b: "BEBÊ", c: "CERTIDÃO DE CASAMENTO", alts: ["Adulto", "Casal", "Adolescente"], aceitas: ["Adulto", "Casal"] },
   { id: "D5", condicao: "alta", a: "APPLE", b: "IOS", c: "MICROSOFT", alts: ["Windows", "Linux", "Android"] },
   { id: "D6", condicao: "alta", a: "ORGÂNICO", b: "MARROM", c: "VIDRO", alts: ["Verde", "Cinza", "Amarelo"] },
   { id: "D7", condicao: "alta", a: "PRETO", b: "BRANCO", c: "AMARELO", alts: ["Vermelho", "Laranja", "Azul"] }
@@ -339,7 +340,7 @@ function contarToques() {
 
 const TAREFA = {
   slug: "inteligencia_analogias",
-  versao: "2.0",
+  versao: "2.1",
   titulo: "Desafios de raciocínio",
   duracao: "cerca de 5 a 7 minutos",
   somenteComputador: false,
@@ -385,11 +386,11 @@ const TAREFA = {
       botao.onclick = confirmar;
     });
     const ms = t => Math.round((t - inicio) * 10) / 10;
-    const resposta = alts[r.sel], correta = item.alts[0], acertou = resposta === correta;
+    const resposta = alts[r.sel], correta = item.alts[0], aceitas = item.aceitas || [correta], acertou = aceitas.includes(resposta);
     const tr = ms(r.ultima);
     registrar({
       modo_resposta: r.modo, bloco, tipo_ensaio: tipo, ensaio_no_bloco: n, condicao: item.condicao,
-      estimulo: `${item.a} → ${item.b} / ${item.c} → ?`, resposta, resposta_correta: correta, correto: acertou ? 1 : 0,
+      estimulo: `${item.a} → ${item.b} / ${item.c} → ?`, resposta, resposta_correta: aceitas.join("|"), correto: acertou ? 1 : 0,
       tr_ms: tr, sem_resposta: 0, antecipacoes, resposta_muito_rapida: tr < 150 ? 1 : 0
     }, {
       item_id: item.id, termo_a: item.a, termo_b: item.b, termo_c: item.c, alternativas: alts.join("|"),
