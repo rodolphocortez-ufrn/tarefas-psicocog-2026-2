@@ -265,3 +265,48 @@ Nenhum áudio ou imagem de conteúdo experimental foi enviado. Os arquivos de or
 
 - `Memória.pdf` (2 páginas; fundamentação teórica; integralmente contido no Memória II; imagem apenas no cabeçalho institucional da UFRN).
 - `Memória II.pdf` (7 páginas; fundamentação + ficha técnica da tarefa + ficha de hipóteses; imagem apenas no cabeçalho institucional da UFRN).
+
+
+---
+
+## Adendo 02/12/2026 — REFORMULAÇÃO pelo professor (versão da tarefa `2.0`)
+
+A tarefa de fluência verbal foi substituída por uma tarefa de **aprendizagem de listas com recordação tardia** (palavras e imagens). O slug mudou para `memoria_aprendizagem` (os dados vão para uma aba com esse nome na mesma planilha). Funciona em computador e celular.
+
+### Estrutura
+| Etapa | O que acontece |
+|---|---|
+| 1 — Lista de palavras | 5 vezes: lista inteira (15 palavras) por 30 s → recordação livre |
+| 2 — Imagens | 5 vezes: as 15 imagens por 30 s → recordação livre (escrevendo o nome) |
+| 3 — Recordação tardia das palavras | 1 recordação, sem nova apresentação |
+| 4 — Recordação tardia das imagens | 1 recordação, sem nova apresentação |
+
+A etapa 2 funciona como intervalo (e interferência) entre a aprendizagem das palavras e a recordação tardia.
+
+### Instruções
+- Etapa 1 (texto do professor): "Você fará uma atividade que se repetirá algumas vezes. Primeiro verá uma lista de palavras e terá um tempo de 30 segundos para ler e tentar memorizar. Logo após, você deverá escrever as palavras que conseguir lembrar dessa lista. Não precisa escrever na ordem que foi apresentada. Essa atividade acontecerá algumas vezes e você deverá sempre escrever todas as palavras que conseguir lembrar."
+- Etapa 2 [SUGERIDO, adaptação do texto da etapa 1]: "Agora você fará a mesma atividade, mas com imagens. Primeiro verá um conjunto de imagens e terá um tempo de 30 segundos para observar e tentar memorizar. Logo após, você deverá escrever o nome das imagens que conseguir lembrar. Não precisa escrever na ordem que foi apresentada. Essa atividade acontecerá algumas vezes e você deverá sempre escrever todas as imagens que conseguir lembrar."
+- Etapa 3 (texto do professor): "Agora você deverá escrever todas as palavras que conseguir lembrar daquela lista de palavras que repetimos algumas vezes."
+- Etapa 4 [SUGERIDO, mesmo modelo]: "Agora você deverá escrever todas as imagens que conseguir lembrar daquele conjunto de imagens que repetimos algumas vezes."
+
+### Apresentação
+- Lista e imagens sempre na mesma ordem, em todas as apresentações e para todos os participantes. Barra de tempo discreta durante os 30 s; "Apresentação n de 5".
+- **Palavras** (concretas e comuns, sem relação com as imagens) [SUGERIDO]: PANELA, CAVALO, JANELA, LIVRO, SAPATO, GARRAFA, TAMBOR, ESCOLA, CAMISA, PRAIA, MOEDA, ESPELHO, BANCO, VIOLÃO, CEBOLA.
+- **Imagens** (ícones pretos desenhados na própria página, no estilo dos ícones do PowerPoint) [SUGERIDO]: estrela, coração, casa, chave, guarda-chuva, lâmpada, relógio, peixe, árvore, sol, lua, nuvem, xícara, sino, barco.
+
+### Recordação
+- Um campo por vez ("Palavra n de 15"), botão **Próxima** (ou Enter), sem limite de tempo; no 15º campo o botão vira **Concluir**. Botão **Lembro apenas dessas palavras/imagens** encerra antes. As respostas já dadas não ficam visíveis.
+- Correção automática (a digitação original é sempre gravada para conferência): minúsculas, sem acento, sem "s" final; aceita sinônimos nas imagens (ex.: sombrinha → guarda-chuva; caneca → xícara; veleiro/navio → barco; luz → lâmpada) e 1 erro de digitação em palavras de 5+ letras (`tipo_correspondencia` = exata / sinonimo / aproximada).
+
+### Registro
+- Uma linha por resposta (`tipo_ensaio = experimental`) e uma linha de resumo por recordação (`tipo_ensaio = resumo`).
+- Colunas extras: `etapa`, `material` (palavras/imagens), `tipo_recordacao` (imediata/tardia), `tentativa` (1–5), `ordem_resposta`, `palavra`, `palavra_normalizada`, `item_correspondente`, `tipo_correspondencia`, `repetida`, `intrusao`, `tr_desde_inicio_ms`, `intervalo_desde_anterior_ms`, `primeira_tecla_ms`; no resumo: `acertos_unicos`, `intrusoes`, `repeticoes`, `n_respostas`, `tempo_recordacao_ms`, `encerramento` (`15_campos` / `botao_lembro_apenas`).
+- `correto` = 1 quando a resposta corresponde a um item ainda não relatado naquela recordação.
+
+### Análise sugerida
+Curva de aprendizagem (acertos nas tentativas 1–5) para palavras e para imagens (ANOVA de medidas repetidas ou Friedman, com material × tentativa); efeito de superioridade da imagem (palavras vs imagens); esquecimento (tentativa 5 vs recordação tardia); intrusões e repetições.
+
+### Duração
+Cerca de 15 a 20 minutos (10 exposições de 30 s + 12 recordações). Vale cronometrar no piloto.
+
+As seções anteriores desta especificação (fluência verbal) ficam apenas como histórico.

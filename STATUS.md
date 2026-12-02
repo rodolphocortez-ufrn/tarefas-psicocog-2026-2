@@ -11,7 +11,7 @@ Quem gera: `Claude` (aqui) ou `Codex`. Uma tarefa por vez, uma pessoa/ferramenta
 | 04 | Inteligência — analogias | EM_REVISAO | PILOTO com itens propostos pelo professor (01/12); URL colada; falta teste real | Codex | Claude | — | Gera assim que chegarem os itens |
 | 07 | Percepção — Navon | EM_REVISAO | URL colada (01/12); falta teste real | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/07-percepcao/ | |
 | 03 | Funções executivas — Go/No-Go | EM_REVISAO | URL colada (01/12); falta teste real | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/03-funcoes-executivas/ | |
-| 06 | Memória — fluência | EM_REVISAO | URL colada (01/12); falta teste real | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/06-memoria/ | Lógica de texto livre: mais delicada |
+| 06 | Memória — aprendizagem de listas (reformulada 02/12) | EM_REVISAO | URL colada (01/12); falta teste real | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/06-memoria/ | Lógica de texto livre: mais delicada |
 | 05 | Linguagem — restauração fonêmica | EM_REVISAO | PILOTO (01/12) só com o Radical 1: 1 item crítico sorteado + 2 controles; URL colada; versão completa aguarda P8–P10 | Claude | Rodolpho | — | Depende dos áudios; edição de áudio aqui |
 
 A ordem da tabela é a ordem sugerida de geração (da mais pronta para a menos pronta).
