@@ -19,9 +19,9 @@ checklist/VALIDACAO.md
 
 ## 2. Fluxo de telas (igual em todas)
 
-1. **Boas-vindas + consentimento** — texto padrão (finalidade exclusivamente educacional, anônimo, pode desistir a qualquer momento, sem resposta certa ou errada). Botão "Concordo e quero participar". Sem concordar, não avança.
-2. **Dados sociodemográficos** — mesmos campos do Cronoscópio: `sexo` (feminino / masculino / outro / prefiro não informar), `idade` (número, 16–100, validar), `escolaridade` (7 categorias do Cronoscópio), `area_curso` (Humanas / Exatas e Tecnologia / Biociências / Outra / Não se aplica), `joga_videogame` (sim/não, ≥1x por semana). Campos extras só se a spec pedir.
-3. **Checagem de dispositivo** — detecta `dispositivo` (computador / celular / tablet) e `modo_resposta` disponível. Se a spec disser "somente computador", mostrar aviso e bloquear em celular.
+1. **Sobre esta atividade (consentimento)** — texto padrão definido pelo professor em 01/12/2026 (finalidade didática, anonimato por código de sessão, realizar uma só vez, concluir até a mensagem final, desistir fechando a janela), ícones de finalidade, anonimato, duração e dispositivo, caixa de seleção "Declaro que li…" (sem marcar, o botão Continuar fica desabilitado) e rodapé "Contato: rodolpho.cortez@ufrn.br". Visual neutro inspirado no Cronoscópio.
+2. **Dados Sociodemográficos** — `sexo` (feminino / masculino / outro / prefiro não informar), `idade` (número, 16–100, validar), `escolaridade` (7 categorias do Cronoscópio), `area_curso` (Humanas / Exatas e Tecnologia / Biociências / Outra / Não se aplica). A pergunta sobre jogos digitais foi retirada em 01/12/2026. Campos extras só se a spec pedir.
+3. **Checagem de dispositivo** — detecta automaticamente o aparelho (user agent + informação de celular do navegador + tipo de toque) e grava `dispositivo` (computador / celular / tablet), `sistema`, `navegador`, `largura_tela`, `altura_tela` e `toque` em todas as linhas, para comparar quem fez no celular e no computador. Se a spec disser "somente computador", mostrar aviso e bloquear em celular.
 4. **Instruções** da tarefa (texto da spec, sem alterar o sentido).
 5. **Treino** (se houver) — com feedback, salvo se a spec disser o contrário. Tela "O treino acabou, agora começa para valer".
 6. **Blocos experimentais** — com tela de instrução antes de cada bloco/etapa quando a regra mudar.
@@ -45,8 +45,11 @@ checklist/VALIDACAO.md
 | `data_hora` | ISO 8601 do início da sessão |
 | `tarefa` | slug da tarefa (ex.: `pensamento_enquadramento`) |
 | `versao` | versão da tarefa (ex.: `1.0`) |
-| `sexo`, `idade`, `escolaridade`, `area_curso`, `joga_videogame` | sociodemográficos |
-| `dispositivo` | computador / celular / tablet |
+| `sexo`, `idade`, `escolaridade`, `area_curso` | sociodemográficos |
+| `dispositivo` | computador / celular / tablet (detecção automática) |
+| `sistema`, `navegador` | ex.: Android/iOS/Windows/macOS; Chrome/Safari/Edge/Firefox |
+| `largura_tela`, `altura_tela` | tamanho da tela em px (`screen.width/height`) |
+| `toque` | 1 se a tela aceita toque |
 | `modo_resposta` | teclado / mouse / toque (do ensaio) |
 | `bloco` | nome do bloco/etapa |
 | `tipo_ensaio` | treino / experimental / controle |

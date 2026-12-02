@@ -6,34 +6,53 @@
 <title>Tarefa de escolhas — Psicologia Cognitiva UFRN</title>
 <style>
   /* ===== NÚCLEO COMUM: estilos ===== */
-  :root { --fundo:#F4F5F7; --cartao:#FFFFFF; --texto:#1F2933; --suave:#616E7C; --borda:#D9DEE5;
-          --primaria:#1D4ED8; --primaria-esc:#1E40AF; --verde:#16A34A; --vermelho:#DC2626; }
+  /* Paleta neutra inspirada no Cronoscópio. --verde e --vermelho ficam saturados porque
+     algumas tarefas os usam em estímulos e em feedback. */
+  :root { --fundo:#F1F3F6; --cartao:#FFFFFF; --painel:#E4E8EE; --texto:#1B222C; --suave:#5B6674; --tenue:#8993A3;
+          --borda:#D3D9E1; --primaria:#C97A0A; --primaria-esc:#A9660A; --verde:#16A34A; --vermelho:#DC2626; }
   * { box-sizing:border-box; }
-  html,body { margin:0; height:100%; background:var(--fundo); color:var(--texto);
-              font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
-  body { display:flex; align-items:center; justify-content:center; }
-  .tela { display:none; width:100%; max-width:760px; padding:20px; }
+  html,body { margin:0; min-height:100%; background:var(--fundo); color:var(--texto);
+              font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; }
+  .tela { display:none; width:100%; max-width:760px; padding:24px 16px; }
   .tela.ativa { display:block; }
-  .cartao { background:var(--cartao); border:1px solid var(--borda); border-radius:14px; padding:28px; }
-  h1 { font-size:1.45rem; margin:0 0 14px; }
-  p, li { line-height:1.55; font-size:1.02rem; }
-  .suave { color:var(--suave); font-size:.92rem; }
-  button.btn { background:var(--primaria); color:#fff; border:0; border-radius:10px; padding:14px 22px;
-               font-size:1.05rem; cursor:pointer; min-height:48px; }
+  .cartao { background:var(--cartao); border:1px solid var(--borda); border-radius:16px; padding:30px;
+            box-shadow:0 1px 2px rgba(20,24,31,.06), 0 12px 32px -14px rgba(20,24,31,.16); }
+  h1 { font-size:1.6rem; margin:0 0 14px; letter-spacing:.005em; }
+  p, li { line-height:1.6; font-size:1.02rem; }
+  .suave { color:var(--suave); font-size:.94rem; }
+  .eyebrow { font-weight:600; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--tenue); margin-bottom:6px; }
+  .byline { color:var(--suave); font-size:.98rem; margin:0 0 18px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px; }
+  .chip { display:inline-flex; align-items:center; gap:7px; background:var(--fundo); border:1px solid var(--borda);
+          border-radius:999px; padding:6px 13px; font-size:.88rem; color:var(--suave); font-weight:500; }
+  .chip .ic { font-size:1rem; line-height:1; }
+  .tcle p { color:var(--suave); text-align:justify; margin:0 0 12px; }
+  .tcle p strong { color:var(--texto); }
+  .check { display:flex; align-items:flex-start; gap:10px; margin-top:20px; padding:14px 16px; background:var(--fundo);
+           border:1px solid var(--borda); border-radius:10px; font-weight:500; cursor:pointer; line-height:1.5; }
+  .check input { margin-top:4px; width:18px; height:18px; accent-color:var(--primaria); flex:none; }
+  .rodape { margin-top:22px; padding-top:14px; border-top:1px solid var(--borda); text-align:center; color:var(--tenue); font-size:.88rem; }
+  button.btn { background:var(--primaria); color:#fff; border:0; border-radius:10px; padding:13px 22px;
+               font-size:1.02rem; font-weight:600; cursor:pointer; min-height:48px; font-family:inherit; }
   button.btn:hover { background:var(--primaria-esc); }
-  button.btn:disabled { background:#9AA5B1; cursor:not-allowed; }
-  button.sec { background:#fff; color:var(--primaria); border:1px solid var(--primaria); }
+  button.btn:disabled { background:#B8C0CC; cursor:not-allowed; }
+  button.sec { background:#fff; color:var(--suave); border:1px solid var(--borda); }
+  button.sec:hover { background:var(--fundo); color:var(--texto); }
   .acoes { margin-top:22px; display:flex; gap:12px; flex-wrap:wrap; }
   form .campo { margin:14px 0; }
-  form label.titulo { display:block; font-weight:600; margin-bottom:6px; }
-  form select, form input[type=number] { width:100%; padding:12px; font-size:1rem; border:1px solid var(--borda);
-               border-radius:8px; background:#fff; }
+  form label.titulo { display:block; font-weight:600; margin-bottom:6px; color:var(--suave); }
+  form select, form input[type=number] { width:100%; padding:11px 12px; font-size:1rem; border:1px solid var(--borda);
+               border-radius:8px; background:var(--fundo); color:var(--texto); font-family:inherit; }
   .radios label { display:inline-flex; align-items:center; gap:6px; margin:4px 16px 4px 0; }
+  .radios input { accent-color:var(--primaria); }
   .erro { color:var(--vermelho); font-size:.92rem; min-height:1.2em; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline:2px solid var(--primaria); outline-offset:2px; }
   #palco { display:none; position:fixed; inset:0; align-items:center; justify-content:center; background:var(--fundo); }
   #palco.ativo { display:flex; }
-  .fixacao { font-size:64px; font-weight:300; }
+  .fixacao { font-size:64px; font-weight:300; color:var(--tenue); }
   .centro-msg { font-size:clamp(1.6rem,5vw,2.4rem); font-weight:600; text-align:center; padding:20px; }
+  @media (max-width:600px) { .cartao { padding:22px 18px; } .tcle p { text-align:left; } }
 
   /* ===== TAREFA: estilos específicos ===== */
   .rodada { width:min(92vw,640px); display:flex; flex-direction:column; align-items:center; gap:18px; }
@@ -57,20 +76,29 @@
 
 <!-- ===== NÚCLEO COMUM: telas fixas ===== -->
 <section class="tela ativa" id="t-consentimento"><div class="cartao">
-  <h1>Atividade de Psicologia Cognitiva — UFRN</h1>
-  <p>Você está sendo convidado(a) a participar de uma atividade da disciplina de Psicologia Cognitiva do Departamento de Psicologia da UFRN. A atividade leva <span id="duracao">poucos minutos</span>.</p>
-  <ul>
-    <li>A finalidade é <strong>exclusivamente educacional</strong>: os dados serão usados por estudantes da disciplina para aprender a analisar dados de experimentos.</li>
-    <li>A participação é <strong>anônima</strong>: não pedimos nome, e-mail ou matrícula. Cada participação recebe só um código aleatório.</li>
-    <li>Você pode desistir a qualquer momento, basta fechar a página. Nesse caso, nada é enviado.</li>
-    <li>Não há respostas certas ou erradas.</li>
-  </ul>
-  <p class="suave">Ao final, suas respostas são enviadas automaticamente para uma planilha da disciplina.</p>
-  <div class="acoes"><button class="btn" id="b-aceito">Concordo e quero participar</button></div>
+  <div class="eyebrow">Antes de começar</div>
+  <h1>Sobre esta atividade</h1>
+  <p class="byline">Atividade proposta na disciplina de Psicologia Cognitiva do Departamento de Psicologia da UFRN, sob coordenação do Prof. Rodolpho Cortez.</p>
+  <div class="chips">
+    <span class="chip"><span class="ic">🎓</span>Finalidade didática</span>
+    <span class="chip"><span class="ic">🔒</span>Anônima</span>
+    <span class="chip"><span class="ic">⏱️</span><span id="duracao">Poucos minutos</span></span>
+    <span class="chip" id="chip-disp"><span class="ic">💻</span>Computador ou celular</span>
+  </div>
+  <div class="tcle">
+    <p>Esta é uma atividade didática destinada a demonstrar, de forma prática, como diferentes recursos recrutam processos cognitivos na prática. Os dados coletados nesta atividade têm finalidade exclusivamente educacional e não serão utilizados como dados de pesquisa científica ou para publicações.</p>
+    <p><strong>Seus dados não são identificáveis.</strong> A atividade não solicita nome, e-mail, matrícula ou qualquer outro identificador pessoal. Cada participante é identificado apenas por um código de sessão gerado aleatoriamente pelo próprio navegador, sem nenhuma ligação com seus dados pessoais. O armazenamento das respostas segue essa mesma lógica: os registros ficam associados unicamente a esse código aleatório, e não a você.</p>
+    <p><strong>Realize esta atividade apenas uma vez</strong>, para preservar a proposta de ensino-aprendizagem da atividade. Certifique-se de concluir a atividade até que veja a mensagem final. Você pode desistir de participar a qualquer momento apenas fechando a janela do navegador, dessa forma seus dados não serão salvos.</p>
+  </div>
+  <label class="check"><input type="checkbox" id="chk-consentimento">
+    <span>Declaro que li as informações acima, estou ciente da finalidade didática e concordo em participar voluntariamente desta atividade.</span></label>
+  <div class="acoes"><button class="btn" id="b-aceito" disabled>Continuar</button></div>
+  <div class="rodape">Contato: rodolpho.cortez@ufrn.br</div>
 </div></section>
 
 <section class="tela" id="t-dados"><div class="cartao">
-  <h1>Alguns dados sobre você</h1>
+  <div class="eyebrow">Sobre você</div>
+  <h1>Dados Sociodemográficos</h1>
   <form id="f-dados" novalidate>
     <div class="campo"><label class="titulo">Sexo</label><div class="radios">
       <label><input type="radio" name="sexo" value="feminino">Feminino</label>
@@ -89,9 +117,6 @@
       <select id="area"><option value="">Selecione…</option>
         <option>Humanas</option><option>Exatas e Tecnologia</option><option>Biociências</option>
         <option>Outra</option><option>Não se aplica</option></select></div>
-    <div class="campo"><label class="titulo">Você joga algum jogo digital pelo menos 1 vez por semana?</label><div class="radios">
-      <label><input type="radio" name="jogo" value="sim">Sim</label>
-      <label><input type="radio" name="jogo" value="não">Não</label></div></div>
     <div class="erro" id="e-dados"></div>
     <div class="acoes"><button class="btn" type="submit">Continuar</button></div>
   </form>
@@ -109,12 +134,15 @@
     <button class="btn" id="b-reenviar">Tentar enviar de novo</button>
     <button class="btn sec" id="b-baixar">Baixar minhas respostas (.json)</button>
   </div>
+  <div class="rodape">Contato: rodolpho.cortez@ufrn.br</div>
 </div></section>
 
 <section class="tela" id="t-fim"><div class="cartao">
+  <div class="eyebrow">Atividade concluída</div>
   <h1>Obrigado pela participação!</h1><div id="fim-corpo"></div>
-  <p class="suave">Você já pode fechar esta página.</p>
+  <p class="suave">Seus dados foram registrados. Você já pode fechar esta página.</p>
   <p class="suave" id="fim-codigo"></p>
+  <div class="rodape">Contato: rodolpho.cortez@ufrn.br</div>
 </div></section>
 
 <div id="palco"></div>
@@ -130,12 +158,27 @@ const $ = s => document.querySelector(s);
 const sessao = {
   id_sessao: Array.from(crypto.getRandomValues(new Uint8Array(6)), b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("").slice(0, 8),
   data_hora: new Date().toISOString(),
-  dispositivo: (() => {
-    const toque = matchMedia("(pointer:coarse)").matches;
-    if (!toque) return "computador";
-    return Math.min(screen.width, screen.height) >= 600 ? "tablet" : "celular";
-  })()
+  ...detectarDispositivo()
 };
+
+/* Detecção do aparelho (gravada em todas as linhas, para comparar quem fez no celular e no computador).
+   Combina o "user agent", a informação de celular do navegador (quando existe) e o tipo de toque da tela. */
+function detectarDispositivo() {
+  const ua = navigator.userAgent || "", toques = navigator.maxTouchPoints || 0;
+  const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && toques > 1);
+  const mobileUA = navigator.userAgentData && navigator.userAgentData.mobile;
+  let tipo;
+  if (mobileUA || /iPhone|iPod|Android.*Mobile|Mobi|Windows Phone/i.test(ua)) tipo = "celular";
+  else if (ipad || /Android|Tablet/i.test(ua)) tipo = "tablet";
+  else if (matchMedia("(pointer:coarse)").matches && !matchMedia("(pointer:fine)").matches)
+    tipo = Math.min(screen.width, screen.height) >= 600 ? "tablet" : "celular";
+  else tipo = "computador";
+  const sistema = /Android/.test(ua) ? "Android" : (/iPhone|iPad|iPod/.test(ua) || ipad) ? "iOS" : /Windows/.test(ua) ? "Windows"
+    : /CrOS/.test(ua) ? "ChromeOS" : /Mac OS X|Macintosh/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "outro";
+  const navegador = /Edg\//.test(ua) ? "Edge" : /OPR\/|Opera/.test(ua) ? "Opera" : /SamsungBrowser/.test(ua) ? "Samsung Internet"
+    : /Firefox|FxiOS/.test(ua) ? "Firefox" : /CriOS|Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "outro";
+  return { dispositivo: tipo, sistema, navegador, largura_tela: screen.width, altura_tela: screen.height, toque: toques > 0 ? 1 : 0 };
+}
 const linhas = [];
 let emAndamento = false;
 
@@ -165,7 +208,8 @@ function registrar(comuns, extras) {
   linhas.push(Object.assign({
     id_sessao: sessao.id_sessao, data_hora: sessao.data_hora, tarefa: TAREFA.slug, versao: TAREFA.versao,
     sexo: sessao.sexo, idade: sessao.idade, escolaridade: sessao.escolaridade, area_curso: sessao.area_curso,
-    joga_videogame: sessao.joga_videogame, dispositivo: sessao.dispositivo,
+    dispositivo: sessao.dispositivo, sistema: sessao.sistema, navegador: sessao.navegador,
+    largura_tela: sessao.largura_tela, altura_tela: sessao.altura_tela, toque: sessao.toque,
     modo_resposta: "", bloco: "", tipo_ensaio: "", ensaio_no_bloco: "", ensaio_global: ensaioGlobal,
     condicao: "", estimulo: "", resposta: "", resposta_correta: "", correto: "",
     tr_ms: "", sem_resposta: 0, antecipacoes: 0, resposta_muito_rapida: ""
@@ -236,14 +280,15 @@ $("#b-baixar").onclick = () => {
 window.addEventListener("beforeunload", e => { if (emAndamento) { e.preventDefault(); e.returnValue = ""; } });
 
 /* ---------- Fluxo inicial ---------- */
-$("#b-aceito").onclick = () => mostrar("#t-dados");
+$("#chk-consentimento").onchange = e => { $("#b-aceito").disabled = !e.target.checked; };
+$("#b-aceito").onclick = () => { if ($("#chk-consentimento").checked) mostrar("#t-dados"); };
 $("#f-dados").onsubmit = e => {
   e.preventDefault();
-  const sexo = document.querySelector('input[name=sexo]:checked'), jogo = document.querySelector('input[name=jogo]:checked');
+  const sexo = document.querySelector('input[name=sexo]:checked');
   const idade = parseInt($("#idade").value, 10);
-  if (!sexo || !jogo || !$("#escolaridade").value || !$("#area").value) { $("#e-dados").textContent = "Por favor, responda todas as perguntas."; return; }
+  if (!sexo || !$("#escolaridade").value || !$("#area").value) { $("#e-dados").textContent = "Por favor, responda todas as perguntas."; return; }
   if (!(idade >= 16 && idade <= 100)) { $("#e-dados").textContent = "Informe uma idade entre 16 e 100 anos."; return; }
-  Object.assign(sessao, { sexo: sexo.value, idade, escolaridade: $("#escolaridade").value, area_curso: $("#area").value, joga_videogame: jogo.value });
+  Object.assign(sessao, { sexo: sexo.value, idade, escolaridade: $("#escolaridade").value, area_curso: $("#area").value });
   if (TAREFA.somenteComputador && sessao.dispositivo !== "computador") {
     aviso("Use um computador", "<p>Esta tarefa precisa de teclado. Por favor, abra este link num computador.</p>", "Entendi"); return;
   }
@@ -253,7 +298,9 @@ $("#f-dados").onsubmit = e => {
 
 /* Ajustes da página a partir dos dados da tarefa (roda depois que o bloco TAREFA é lido). */
 document.addEventListener("DOMContentLoaded", () => {
-  if (TAREFA.duracao) $("#duracao").textContent = TAREFA.duracao;
+  if (TAREFA.duracao) $("#duracao").textContent = TAREFA.duracao.charAt(0).toUpperCase() + TAREFA.duracao.slice(1);
+  if (TAREFA.somenteComputador) $("#chip-disp").innerHTML = '<span class="ic">💻</span>Somente no computador';
+  else $("#chip-disp").innerHTML = '<span class="ic">💻</span><span class="ic">📱</span>Computador ou celular';
   if (TAREFA.titulo) document.title = TAREFA.titulo + " — Psicologia Cognitiva UFRN";
 });
 
