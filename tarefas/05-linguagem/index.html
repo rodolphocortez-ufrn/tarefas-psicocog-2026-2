@@ -382,7 +382,6 @@ const TAREFA = {
         atualizar();
       };
       txt.addEventListener("input", atualizar);
-      txt.addEventListener("keydown", e => { if (e.key === "Enter" && !prox.disabled) { e.preventDefault(); prox.click(); } });
       prox.onclick = () => {
         audio.pause();
         res({ transcricao: txt.value, n, tempo: Math.round(performance.now() - t0),

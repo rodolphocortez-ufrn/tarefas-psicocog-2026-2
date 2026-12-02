@@ -317,3 +317,7 @@ As seções anteriores desta especificação (fluência verbal) ficam apenas com
 - **Imagens** (ícones pretos desenhados na página): casa, bolo, cachorro, flor, navio, cadeira, estante, perfume, chuveiro, vestido, garfo, lençol, banana, maçã, uva.
 - Nomes alternativos aceitos na correção automática: cachorro (cão, cadela, cachorrinho), navio (barco, embarcação, cruzeiro, transatlântico), estante (prateleira, estante de livros, livros, biblioteca), perfume (frasco, frasco/vidro de perfume, colônia), chuveiro (ducha, banho), lençol (lençóis), flor (margarida), uva (uvas, cacho, cacho de uva/uvas), bolo (bolo de aniversário), casa (casinha, lar). Respostas como "toalha", "cortina" ou "cama" para o lençol ficam como intrusão, mas a digitação original fica gravada para conferência manual.
 - Removidos os indicadores "Apresentação n de 5" (tela das listas) e "Palavra/Imagem n de 15" (recordação). O 15º campo continua encerrando a recordação ("Concluir").
+
+## Adendo 02/12/2026 (3)
+- Removido o atalho Enter para avançar entre os campos de recordação: o avanço é só pelo botão "Próxima"/"Concluir". As palavras continuam sendo digitadas.
+- Ícone do vestido redesenhado (alças, corpete com decote, cinto com fivela, saia rodada com barra ondulada e pregas). Aceito também "vestidinho".
