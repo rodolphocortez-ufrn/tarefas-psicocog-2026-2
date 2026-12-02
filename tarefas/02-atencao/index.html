@@ -23,6 +23,7 @@
   .suave { color:var(--suave); font-size:.94rem; }
   .eyebrow { font-weight:600; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--tenue); margin-bottom:6px; }
   .byline { color:var(--suave); font-size:.98rem; margin:0 0 18px; }
+  .centro { text-align:center; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px; }
   .chip { display:inline-flex; align-items:center; gap:7px; background:var(--fundo); border:1px solid var(--borda);
           border-radius:999px; padding:6px 13px; font-size:.88rem; color:var(--suave); font-weight:500; }
@@ -74,15 +75,9 @@
 
 <!-- ===== NÚCLEO COMUM: telas fixas ===== -->
 <section class="tela ativa" id="t-consentimento"><div class="cartao">
-  <div class="eyebrow">Antes de começar</div>
-  <h1>Sobre esta atividade</h1>
-  <p class="byline">Atividade proposta na disciplina de Psicologia Cognitiva do Departamento de Psicologia da UFRN, sob coordenação do Prof. Rodolpho Cortez.</p>
-  <div class="chips">
-    <span class="chip"><span class="ic">🎓</span>Finalidade didática</span>
-    <span class="chip"><span class="ic">🔒</span>Anônima</span>
-    <span class="chip"><span class="ic">⏱️</span><span id="duracao">Poucos minutos</span></span>
-    <span class="chip" id="chip-disp"><span class="ic">💻</span>Computador ou celular</span>
-  </div>
+  <div class="eyebrow centro">Antes de começar</div>
+  <h1 class="centro">Sobre esta atividade</h1>
+  <p class="byline centro">Atividade proposta na disciplina de Psicologia Cognitiva do Departamento de Psicologia da UFRN, sob coordenação do Prof. Rodolpho Cortez.</p>
   <div class="tcle">
     <p>Esta é uma atividade didática destinada a demonstrar, de forma prática, como diferentes recursos recrutam processos cognitivos na prática. Os dados coletados nesta atividade têm finalidade exclusivamente educacional e não serão utilizados como dados de pesquisa científica ou para publicações.</p>
     <p><strong>Seus dados não são identificáveis.</strong> A atividade não solicita nome, e-mail, matrícula ou qualquer outro identificador pessoal. Cada participante é identificado apenas por um código de sessão gerado aleatoriamente pelo próprio navegador, sem nenhuma ligação com seus dados pessoais. O armazenamento das respostas segue essa mesma lógica: os registros ficam associados unicamente a esse código aleatório, e não a você.</p>
@@ -296,9 +291,6 @@ $("#f-dados").onsubmit = e => {
 
 /* Ajustes da página a partir dos dados da tarefa (roda depois que o bloco TAREFA é lido). */
 document.addEventListener("DOMContentLoaded", () => {
-  if (TAREFA.duracao) $("#duracao").textContent = TAREFA.duracao.charAt(0).toUpperCase() + TAREFA.duracao.slice(1);
-  if (TAREFA.somenteComputador) $("#chip-disp").innerHTML = '<span class="ic">💻</span>Somente no computador';
-  else $("#chip-disp").innerHTML = '<span class="ic">💻</span><span class="ic">📱</span>Computador ou celular';
   if (TAREFA.titulo) document.title = TAREFA.titulo + " — Psicologia Cognitiva UFRN";
 });
 

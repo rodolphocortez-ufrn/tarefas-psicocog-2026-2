@@ -99,7 +99,7 @@ X...X       .XXX.       XXXXX       XXXX.
 
 **[DECIDIDO]** Tecla **B** = há H ou O (no nível pedido); tecla **N** = não há.
 
-**[DECIDIDO] Dispositivo: somente computador.** Em celular ou tablet, mostrar aviso e bloquear (letras locais pequenas e exposição de 200 ms inviabilizam a tarefa em tela pequena). Por isso não há botões de toque nesta tarefa.
+**[ALTERADO 01/12/2026: liberado no celular, com botões "Tem H ou O" / "Não tem" na parte de baixo da tela; a tarefa será reformulada]** ~~Dispositivo: somente computador.~~ Em celular ou tablet, mostrar aviso e bloquear (letras locais pequenas e exposição de 200 ms inviabilizam a tarefa em tela pequena). Por isso não há botões de toque nesta tarefa.
 
 ## 7. Instruções ao participante
 

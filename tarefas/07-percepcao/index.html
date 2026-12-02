@@ -23,6 +23,7 @@
   .suave { color:var(--suave); font-size:.94rem; }
   .eyebrow { font-weight:600; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--tenue); margin-bottom:6px; }
   .byline { color:var(--suave); font-size:.98rem; margin:0 0 18px; }
+  .centro { text-align:center; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px; }
   .chip { display:inline-flex; align-items:center; gap:7px; background:var(--fundo); border:1px solid var(--borda);
           border-radius:999px; padding:6px 13px; font-size:.88rem; color:var(--suave); font-weight:500; }
@@ -66,6 +67,9 @@
   .exemplo .resp { font-size:.92rem; color:var(--suave); }
   .teclas { display:inline-block; border:1px solid #9AA5B1; border-radius:5px; padding:0 7px; font-weight:700; background:#fff; }
   .feedback { font-size:1.6rem; font-weight:700; }
+  .botoes-toque { position:fixed; left:0; right:0; bottom:0; display:flex; gap:12px; padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+                  background:var(--cartao); border-top:1px solid var(--borda); }
+  .botoes-toque button { flex:1; min-height:64px; font-size:1.05rem; }
 
 </style>
 </head>
@@ -73,15 +77,9 @@
 
 <!-- ===== NÚCLEO COMUM: telas fixas ===== -->
 <section class="tela ativa" id="t-consentimento"><div class="cartao">
-  <div class="eyebrow">Antes de começar</div>
-  <h1>Sobre esta atividade</h1>
-  <p class="byline">Atividade proposta na disciplina de Psicologia Cognitiva do Departamento de Psicologia da UFRN, sob coordenação do Prof. Rodolpho Cortez.</p>
-  <div class="chips">
-    <span class="chip"><span class="ic">🎓</span>Finalidade didática</span>
-    <span class="chip"><span class="ic">🔒</span>Anônima</span>
-    <span class="chip"><span class="ic">⏱️</span><span id="duracao">Poucos minutos</span></span>
-    <span class="chip" id="chip-disp"><span class="ic">💻</span>Computador ou celular</span>
-  </div>
+  <div class="eyebrow centro">Antes de começar</div>
+  <h1 class="centro">Sobre esta atividade</h1>
+  <p class="byline centro">Atividade proposta na disciplina de Psicologia Cognitiva do Departamento de Psicologia da UFRN, sob coordenação do Prof. Rodolpho Cortez.</p>
   <div class="tcle">
     <p>Esta é uma atividade didática destinada a demonstrar, de forma prática, como diferentes recursos recrutam processos cognitivos na prática. Os dados coletados nesta atividade têm finalidade exclusivamente educacional e não serão utilizados como dados de pesquisa científica ou para publicações.</p>
     <p><strong>Seus dados não são identificáveis.</strong> A atividade não solicita nome, e-mail, matrícula ou qualquer outro identificador pessoal. Cada participante é identificado apenas por um código de sessão gerado aleatoriamente pelo próprio navegador, sem nenhuma ligação com seus dados pessoais. O armazenamento das respostas segue essa mesma lógica: os registros ficam associados unicamente a esse código aleatório, e não a você.</p>
@@ -295,9 +293,6 @@ $("#f-dados").onsubmit = e => {
 
 /* Ajustes da página a partir dos dados da tarefa (roda depois que o bloco TAREFA é lido). */
 document.addEventListener("DOMContentLoaded", () => {
-  if (TAREFA.duracao) $("#duracao").textContent = TAREFA.duracao.charAt(0).toUpperCase() + TAREFA.duracao.slice(1);
-  if (TAREFA.somenteComputador) $("#chip-disp").innerHTML = '<span class="ic">💻</span>Somente no computador';
-  else $("#chip-disp").innerHTML = '<span class="ic">💻</span><span class="ic">📱</span>Computador ou celular';
   if (TAREFA.titulo) document.title = TAREFA.titulo + " — Psicologia Cognitiva UFRN";
 });
 
@@ -322,6 +317,9 @@ const GABARITO = {
   local:    { "G+L-": "N", "G-L+": "B", "G-L-": "N", "G+L+": "B" },
   qualquer: { "G+L-": "B", "G-L+": "B", "G-L-": "N" }
 };
+const TOQUE = () => sessao.dispositivo !== "computador";
+const ROT = { B: () => TOQUE() ? "<span class='teclas'>Tem H ou O</span>" : "${ROT.B()}",
+              N: () => TOQUE() ? "<span class='teclas'>Não tem</span>" : "${ROT.N()}" };
 function navonHTML(g, l, classe = "") {
   return `<div class="navon ${classe}">${MATRIZES[g].join("").split("").map(c => `<span>${c === "X" ? l : ""}</span>`).join("")}</div>`;
 }
@@ -330,7 +328,7 @@ const TAREFA = {
   versao: "1.0",
   titulo: "Tarefa de letras",
   duracao: "cerca de 6 minutos",
-  somenteComputador: true,
+  somenteComputador: false,
   debriefing: "",
 
   /* n repetições de cada combinação de um tipo */
@@ -346,38 +344,41 @@ const TAREFA = {
   },
 
   textos: {
-    global: { titulo: "Nível global", corpo: "<p>Você vai ver uma letra grande, formada por letras pequenas. Olhe para a letra <strong>GRANDE</strong>, o formato geral. Se a letra grande for <strong>H ou O</strong>, aperte <span class='teclas'>B</span>. Se não for, aperte <span class='teclas'>N</span>. Ignore as letras pequenas.</p>",
+    global: { titulo: "Nível global", corpo: () => `<p>Você vai ver uma letra grande, formada por letras pequenas. Olhe para a letra <strong>GRANDE</strong>, o formato geral. Se a letra grande for <strong>H ou O</strong>, aperte ${ROT.B()}. Se não for, aperte ${ROT.N()}. Ignore as letras pequenas.</p>`,
       ex: [["H","E","B"],["E","H","N"]] },
-    local: { titulo: "Nível local", corpo: "<p>Agora, olhe para as letras <strong>PEQUENAS</strong> que formam a letra grande. Se as letras pequenas forem <strong>H ou O</strong>, aperte <span class='teclas'>B</span>. Se não forem, aperte <span class='teclas'>N</span>. Ignore a letra grande.</p>",
+    local: { titulo: "Nível local", corpo: () => `<p>Agora, olhe para as letras <strong>PEQUENAS</strong> que formam a letra grande. Se as letras pequenas forem <strong>H ou O</strong>, aperte ${ROT.B()}. Se não forem, aperte ${ROT.N()}. Ignore a letra grande.</p>`,
       ex: [["E","H","B"],["H","E","N"]] },
-    qualquer: { titulo: "Qualquer nível", corpo: "<p>Agora vale qualquer nível. Se <strong>H ou O</strong> aparecer na letra grande, nas letras pequenas ou nas duas, aperte <span class='teclas'>B</span>. Se nenhuma delas for H ou O, aperte <span class='teclas'>N</span>.</p>",
+    qualquer: { titulo: "Qualquer nível", corpo: () => `<p>Agora vale qualquer nível. Se <strong>H ou O</strong> aparecer na letra grande, nas letras pequenas ou nas duas, aperte ${ROT.B()}. Se nenhuma delas for H ou O, aperte ${ROT.N()}.</p>`,
       ex: [["H","E","B"],["E","H","B"],["E","S","N"]] }
   },
   telaEtapa(etapa, num) {
     const t = this.textos[etapa];
-    const ex = t.ex.map(([g, l, r]) => `<div class="exemplo">${navonHTML(g, l, "mini")}<div class="resp">${g} feito de ${l} → <span class="teclas">${r}</span></div></div>`).join("");
-    return aviso(`Etapa ${num} de 3 — ${t.titulo}`, `${t.corpo}<div class="exemplos">${ex}</div>
+    const ex = t.ex.map(([g, l, r]) => `<div class="exemplo">${navonHTML(g, l, "mini")}<div class="resp">${g} feito de ${l} → ${ROT[r]()}</div></div>`).join("");
+    return aviso(`Etapa ${num} de 3 — ${t.titulo}`, `${t.corpo()}<div class="exemplos">${ex}</div>
       <p>A letra aparece por um instante, em lugares diferentes da tela. Responda o mais rápido que puder, sem errar.</p>
       <p class="suave">Primeiro, 4 tentativas de treino com aviso de acerto.</p>`, "Começar o treino");
   },
 
   async ensaio(e, etapa, bloco, n, tipoEnsaio) {
     await fixacao(500);
-    const W = innerWidth, H = innerHeight;
-    const x = Math.round(W / 2 + (Math.random() * 2 - 1) * 0.25 * W), y = Math.round(H / 2 + (Math.random() * 2 - 1) * 0.25 * H);
+    const W = innerWidth, H = innerHeight, Hutil = TOQUE() ? H - 100 : H;   // no toque, reserva a faixa dos botões
+    const x = Math.round(W / 2 + (Math.random() * 2 - 1) * 0.25 * W), y = Math.round(Hutil / 2 + (Math.random() * 2 - 1) * 0.25 * Hutil);
     const ant = contarAntecipacoes(["b", "n"]);
-    const p = palco(`<div style="position:absolute;left:${x}px;top:${y}px">${navonHTML(e.g, e.l)}</div>`);
+    const p = palco(`<div id="est" style="position:absolute;left:${x}px;top:${y}px">${navonHTML(e.g, e.l)}</div>` +
+      (TOQUE() ? '<div class="botoes-toque"><button class="btn" data-v="B">Tem H ou O</button><button class="btn sec" data-v="N">Não tem</button></div>' : ""));
+    const est = p.querySelector("#est");
     const inicio = await proximoQuadro();
     const antecipacoes = ant();
     let exposicao = null, respondeu = false;
-    setTimeout(() => requestAnimationFrame(t => { if (!respondeu) { p.innerHTML = ""; exposicao = Math.round((t - inicio) * 10) / 10; } }), 200);
-    const r = await aguardarResposta({ inicio, teclas: { b: "B", n: "N" }, limiteMs: 2000 });
+    setTimeout(() => requestAnimationFrame(t => { if (!respondeu) { est.innerHTML = ""; exposicao = Math.round((t - inicio) * 10) / 10; } }), 200);
+    const r = await aguardarResposta({ inicio, teclas: { b: "B", n: "N" }, limiteMs: 2000,
+      alvos: [...p.querySelectorAll(".botoes-toque button")].map(el => ({ el, valor: el.dataset.v })) });
     respondeu = true;
     if (exposicao === null) exposicao = r.tr_ms;    // respondeu antes de 200 ms: estímulo ficou até a resposta
     p.innerHTML = "";
     const certa = GABARITO[etapa][e.tipo];
     registrar({
-      modo_resposta: r.modo || "teclado", bloco, tipo_ensaio: tipoEnsaio, ensaio_no_bloco: n, condicao: e.tipo,
+      modo_resposta: r.modo, bloco, tipo_ensaio: tipoEnsaio, ensaio_no_bloco: n, condicao: e.tipo,
       estimulo: `${e.g} de ${e.l}`, resposta: r.valor || "", resposta_correta: certa,
       correto: r.valor === certa ? 1 : 0, tr_ms: r.tr_ms === null ? "" : r.tr_ms, sem_resposta: r.valor === null ? 1 : 0,
       antecipacoes, resposta_muito_rapida: r.tr_ms !== null && r.tr_ms < 150 ? 1 : 0
@@ -396,9 +397,9 @@ const TAREFA = {
   async executar() {
     this.ordem = Math.random() < .5 ? "GL" : "LG";
     const etapas = this.ordem === "GL" ? ["global", "local", "qualquer"] : ["local", "global", "qualquer"];
-    await aviso("Instruções", `<p>Nesta tarefa você verá letras grandes formadas por letras pequenas. Aperte, o mais rápido que puder, a tecla <span class="teclas">B</span> quando identificar uma das letras pedidas (<strong>H ou O</strong>) no nível indicado e a tecla <span class="teclas">N</span> quando não identificar.</p>
+    await aviso("Instruções", `<p>Nesta tarefa você verá letras grandes formadas por letras pequenas. Aperte, o mais rápido que puder, ${TOQUE() ? "o botão" : "a tecla"} ${ROT.B()} quando identificar uma das letras pedidas (<strong>H ou O</strong>) no nível indicado e ${TOQUE() ? "o botão" : "a tecla"} ${ROT.N()} quando não identificar.</p>
       <p>São 3 etapas. Antes de cada uma, você verá qual nível observar.</p>
-      <p class="suave">Mantenha os dedos sobre as teclas B e N.</p>`, "Continuar");
+      <p class="suave">${TOQUE() ? "Mantenha os dedos perto dos dois botões na parte de baixo da tela." : "Mantenha os dedos sobre as teclas B e N."}</p>`, "Continuar");
     for (let k = 0; k < 3; k++) {
       const etapa = etapas[k];
       await this.telaEtapa(etapa, k + 1);
