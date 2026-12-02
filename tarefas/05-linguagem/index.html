@@ -385,7 +385,7 @@ const TAREFA = {
       txt.addEventListener("keydown", e => { if (e.key === "Enter" && !prox.disabled) { e.preventDefault(); prox.click(); } });
       prox.onclick = () => {
         audio.pause();
-        res({ transcricao: txt.value, n, tempo: Math.round((performance.now() - t0) * 10) / 10,
+        res({ transcricao: txt.value, n, tempo: Math.round(performance.now() - t0),
               modo: sessao.dispositivo === "computador" ? "teclado" : "toque" });
       };
     });
