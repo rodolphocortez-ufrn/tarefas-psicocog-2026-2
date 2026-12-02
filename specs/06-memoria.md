@@ -310,3 +310,10 @@ Curva de aprendizagem (acertos nas tentativas 1–5) para palavras e para imagen
 Cerca de 15 a 20 minutos (10 exposições de 30 s + 12 recordações). Vale cronometrar no piloto.
 
 As seções anteriores desta especificação (fluência verbal) ficam apenas como histórico.
+
+## Adendo 02/12/2026 (2) — listas dos alunos (v2.1)
+
+- **Palavras** (lista indicada pelo grupo): BOLA, MACHADO, BONECA, CARRO, ÁRVORE, AVIÃO, TÊNIS, PULSEIRA, PORTA, PESSOA, ÓCULOS, SOFÁ, PRAIA, AREIA, MAR.
+- **Imagens** (ícones pretos desenhados na página): casa, bolo, cachorro, flor, navio, cadeira, estante, perfume, chuveiro, vestido, garfo, lençol, banana, maçã, uva.
+- Nomes alternativos aceitos na correção automática: cachorro (cão, cadela, cachorrinho), navio (barco, embarcação, cruzeiro, transatlântico), estante (prateleira, estante de livros, livros, biblioteca), perfume (frasco, frasco/vidro de perfume, colônia), chuveiro (ducha, banho), lençol (lençóis), flor (margarida), uva (uvas, cacho, cacho de uva/uvas), bolo (bolo de aniversário), casa (casinha, lar). Respostas como "toalha", "cortina" ou "cama" para o lençol ficam como intrusão, mas a digitação original fica gravada para conferência manual.
+- Removidos os indicadores "Apresentação n de 5" (tela das listas) e "Palavra/Imagem n de 15" (recordação). O 15º campo continua encerrando a recordação ("Concluir").
