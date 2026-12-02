@@ -154,3 +154,5 @@ Versão original: `ESPECIFICACAO.md` (spec 01 do pacote de trabalho). Versão v2
 3. **Sequência da rodada:** intervalo de 500 ms (tela vazia, no lugar da cruz de fixação) → "Você recebeu R$ 50,00." (1500 ms) → dado rolando (1000 ms, apenas ilustrativo, sem efeito no valor) → opções até a resposta. O TR continua contado do aparecimento das opções.
 4. **Linguagem das opções:** verbo no infinitivo e valores com centavos: "FICAR com R$ X,00" / "PERDER R$ Y,00". A legenda da aposta já usava o infinitivo ("ficar com tudo" / "perder tudo"). O debriefing foi ajustado da mesma forma.
 5. **Antecipações:** toques ou cliques durante "Você recebeu…" e o dado.
+
+**Atualização 02/12/2026 (versão `1.2`):** o dado foi substituído por um círculo de carregamento ("loading") cinza, girando por 1000 ms entre "Você recebeu R$ 50,00." e as opções. Antecipações passam a ser toques ou cliques durante "Você recebeu…" e o carregamento.

@@ -68,15 +68,11 @@
   .barra .v { background:var(--verde); } .barra .r { background:var(--vermelho); }
   .legenda { margin-top:12px; font-size:clamp(.88rem,2.6vw,1.05rem); line-height:1.4; }
   .legenda .lv { color:var(--verde); font-weight:700; } .legenda .lr { color:var(--vermelho); font-weight:700; }
-  /* Dado rolando (só ilustrativo, entre o valor recebido e as opções) */
-  .dado { width:96px; height:96px; background:#fff; border:2px solid var(--texto); border-radius:18px; padding:12px;
-          display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr);
-          box-shadow:0 6px 16px -6px rgba(20,24,31,.35); animation:rolar .25s linear infinite; }
-  .dado i { width:16px; height:16px; border-radius:50%; background:var(--texto); place-self:center; visibility:hidden; }
-  .dado i.on { visibility:visible; }
-  @keyframes rolar { 0% { transform:rotate(0deg) translateY(0); } 25% { transform:rotate(12deg) translateY(-6px); }
-                     50% { transform:rotate(0deg) translateY(0); } 75% { transform:rotate(-12deg) translateY(-6px); } 100% { transform:rotate(0deg); } }
-  @media (prefers-reduced-motion: reduce) { .dado { animation:none; } }
+  /* Círculo de carregamento (transição entre o valor recebido e as opções) */
+  .carregando { width:56px; height:56px; border-radius:50%; border:5px solid var(--borda); border-top-color:var(--tenue);
+                animation:girar .8s linear infinite; }
+  @keyframes girar { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .carregando { animation-duration:2s; } }
 
 </style>
 </head>
@@ -306,13 +302,11 @@ document.addEventListener("DOMContentLoaded", () => {
 /* =====================================================================
    TAREFA — 01 Pensamento: efeito de enquadramento (spec v2 + ajustes do professor, 02/12/2026)
    ===================================================================== */
-/* Faces do dado: posições acesas numa grade 3 × 3 (0 a 8). */
-const FACES = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 const reais = v => `R$\u00a0${v},00`;   // espaço que não quebra: "R$ 25,00" fica na mesma linha
 
 const TAREFA = {
   slug: "pensamento_enquadramento",
-  versao: "1.1",
+  versao: "1.2",
   titulo: "Tarefa de escolhas",
   duracao: "cerca de 4 minutos",
   somenteComputador: false,
@@ -339,13 +333,8 @@ const TAREFA = {
 
   textoSegura(e) { return e.enq === "ganho" ? `FICAR com ${reais(e.x)}` : `PERDER ${reais(50 - e.x)}`; },
 
-  /* Dado "rolando" por 1 s, trocando de face a cada ~110 ms. */
-  async dado(ms = 1000) {
-    const p = palco(`<div class="dado">${"<i></i>".repeat(9)}</div>`), pts = [...p.querySelectorAll("i")];
-    const face = () => { const f = FACES[Math.floor(Math.random() * 6)]; pts.forEach((el, i) => el.classList.toggle("on", f.includes(i))); };
-    face(); const t = setInterval(face, 110);
-    await esperar(ms); clearInterval(t);
-  },
+  /* Círculo de carregamento por 1 s antes das opções. */
+  async carregando(ms = 1000) { palco('<div class="carregando" role="progressbar" aria-label="Carregando"></div>'); await esperar(ms); },
 
   async rodada(e, bloco, n) {
     palco(""); await esperar(500);                                   // intervalo entre rodadas
@@ -354,7 +343,7 @@ const TAREFA = {
     document.addEventListener("pointerdown", conta);
     palco(`<div class="centro-msg">Você recebeu ${reais(50)}.</div>`);
     await esperar(1500);
-    await this.dado(1000);
+    await this.carregando(1000);
     document.removeEventListener("pointerdown", conta);
     const segura = `<div class="segura-txt">${this.textoSegura(e)}</div>`;
     const aposta = `<div class="barra"><div class="v" style="width:${e.p}%"></div><div class="r" style="width:${100 - e.p}%"></div></div>
