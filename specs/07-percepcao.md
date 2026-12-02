@@ -241,3 +241,25 @@ Implementa o "Protocolo experimental digital — Processamento global e local de
   - **Confundimento registrado:** com o contorno global fixo, aproximar os glifos exige mais elementos (H: 17 → 33; O: 16 → 36; coluna `n_locais`). Isso está registrado, não corrigido, como o próprio protocolo admite.
 - **Colunas extras:** `experimento`, `ensaio_no_experimento`, `bloco_e1`, `semente`, `letra_global`, `letra_local`, `configuracao`, `congruencia`, `nivel_alvo`, `exposicao_planejada_ms`, `exposicao_quadros`, `exposicao_programada_ms`, `exposicao_efetiva_ms`, `pista_*`, `mascara_*`, `condicao_espacial` (fixa/A–D), `tamanho_local`, `espacamento`, `altura_glifo_px`, `largura_glifo_px`, `espacamento_centros_px`, `n_locais`, `largura_global_px`, `altura_global_px`, `taxa_atualizacao_hz`, `duracao_quadro_ms`, `quadros_perdidos`, `inicio_ensaio_ms`, `inicio_estimulo_ms`, `inicio_resposta_ms`, `fim_ensaio_ms`, `ensaio_completo`, `largura_janela`, `altura_janela`, `dpr`, `tela_cheia`, `motivo_encerramento`, `ensaios_previstos`, `ensaios_concluidos`, `ensaios_e1_concluidos`, `ensaios_e2_concluidos`, `duracao_sessao_ativa_ms`.
 - **[A AVALIAR NO PILOTO]:** 150 ms pode ser pouco para ler GRANDE/PEQUENA (a pergunta repete o nível depois, então a pessoa não fica sem saber); 900 ms de janela pode gerar muitas omissões no celular; a 33,3 ms (2 quadros) o desempenho deve ficar perto do acaso.
+
+## Adendo 02/12/2026 (2) — ritmo controlado pelo participante (v2.1)
+
+Pedido do professor depois do primeiro teste ("está tudo rodando automaticamente"):
+
+- **Sem teclado:** a resposta é só por clique ou toque, em todos os aparelhos, nos botões **H** e **O** exibidos no centro, abaixo da pergunta. As instruções avançam só pelo botão. Também saiu o pedido de tela cheia.
+- **Sem máscara:** a figura some e a tela fica vazia até a pergunta.
+- **Nova sequência de cada tentativa:**
+  1. Tela "Na próxima figura, identifique a letra **GRANDE/PEQUENA**" com o botão **Ver figura**.
+  2. Cruz de fixação, 500 ms [SUGERIDO: centraliza o olhar e separa o clique da figura].
+  3. Figura pelo tempo do bloco, contado em quadros.
+  4. "Qual era a letra GRANDE/PEQUENA?" com os botões H e O, **sem limite de tempo**. A tarefa só avança depois da escolha.
+  5. Feedback de 800 ms só no treino; intervalo de 300 ms.
+- **Removidos:**
+  - o teto de 240 s e o encerramento por tempo: com o ritmo nas mãos do participante, o teto cortaria a parte 2 com frequência;
+  - a janela de 900 ms e as omissões (`sem_resposta` = 0 sempre);
+  - as colunas da máscara, da pista, de início e fim em ms, de motivo de encerramento e de contagem de ensaios.
+- **Mantidos:** 8 de treino + E1 (7 × 16) + E2 (4 × 8) = 152 tentativas, o balanceamento e as restrições de ordem, a geometria e o registro das durações planejada, programada e efetiva da figura.
+- **Duração estimada:** cerca de 7 minutos.
+- `tr_ms` = do aparecimento da pergunta até o clique ou toque. Como a resposta vem depois de a figura sumir e depende do deslocamento até o botão, o TR é um indicador de segurança da resposta, e não de velocidade de percepção. **A medida principal passa a ser a acurácia.**
+- **Antecipações:** cliques ou toques durante a cruz ou a figura.
+- **[ATENÇÃO na interpretação]:** sem máscara, a imagem persiste brevemente na memória icônica depois de sumir da tela. A duração real de processamento fica maior que a exposição, e as exposições curtas (33–67 ms) tendem a ficar mais fáceis do que no protocolo original.

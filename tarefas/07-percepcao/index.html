@@ -56,21 +56,19 @@
   @media (max-width:600px) { .cartao { padding:22px 18px; } .tcle p { text-align:left; } }
 
   /* ===== TAREFA: estilos específicos ===== */
-  #palco.toque-ativo { padding-bottom:110px; }
   .area-navon { position:relative; display:flex; align-items:center; justify-content:center; }
   .area-navon svg { display:block; }
-  .pista { display:flex; flex-direction:column; align-items:center; gap:14px; }
-  .pista .palavra { font-size:clamp(1.6rem,6vw,2.4rem); font-weight:800; letter-spacing:.06em; color:#111; }
-  .pista .cruz { font-size:56px; line-height:1; font-weight:300; color:#111; }
-  .pergunta { display:flex; flex-direction:column; align-items:center; gap:18px; text-align:center; }
+  .cruz { font-size:56px; line-height:1; font-weight:300; color:#111; }
+  .pista { display:flex; flex-direction:column; align-items:center; gap:18px; text-align:center; max-width:460px; }
+  .pista .rotulo { color:var(--suave); font-size:1.05rem; }
+  .pista .palavra { font-size:clamp(2rem,9vw,3rem); font-weight:800; letter-spacing:.06em; color:#111; }
+  .pista .btn { min-width:200px; }
+  .pergunta { display:flex; flex-direction:column; align-items:center; gap:26px; text-align:center; padding:0 16px; }
   .pergunta .q { font-size:clamp(1.4rem,5.5vw,2.1rem); font-weight:700; }
-  .teclas { display:inline-block; min-width:1.6em; border:1px solid #9AA5B1; border-radius:6px; padding:2px 10px; font-weight:800; background:#fff; }
-  .pergunta .teclas { font-size:1.6rem; }
+  .opcoes { display:flex; gap:22px; }
+  .opcoes .opcao { width:clamp(110px,30vw,150px); height:clamp(110px,30vw,150px); font-size:3rem; font-weight:800; padding:0;
+                   -webkit-tap-highlight-color:transparent; }
   .feedback { font-size:1.6rem; font-weight:700; }
-  .botoes-toque { position:fixed; left:0; right:0; bottom:0; display:flex; gap:14px; padding:14px 16px calc(14px + env(safe-area-inset-bottom));
-                  background:var(--cartao); border-top:1px solid var(--borda); z-index:5; }
-  .botoes-toque button { flex:1; min-height:72px; font-size:1.8rem; font-weight:800; -webkit-tap-highlight-color:transparent; }
-  .botoes-toque button:disabled { opacity:.35; }
   .exemplos { display:flex; gap:22px; flex-wrap:wrap; justify-content:center; margin:14px 0; }
   .exemplo { display:flex; flex-direction:column; align-items:center; gap:8px; padding:12px 14px; border:1px solid var(--borda);
              border-radius:10px; background:#FAFBFC; font-size:.92rem; color:var(--suave); text-align:center; }
@@ -306,10 +304,9 @@ document.addEventListener("DOMContentLoaded", () => {
    ===================================================================== */
 /* ---------- Configuração editável ---------- */
 const CONFIG = {
-  limiteSessaoMs: 240000,          // teto da etapa ativa (do início do treino ao fim do E2)
-  pistaMs: 150, mascaraMs: 80, janelaRespostaMs: 900, itiMs: 20, treinoExposicaoMs: 400, feedbackMs: 700,
+  fixacaoMs: 500, treinoExposicaoMs: 400, feedbackMs: 800, intervaloMs: 300,
   e1DuracoesMs: [233.3, 200, 166.7, 133.3, 100, 66.7, 33.3],   // blocos em ordem decrescente (14…2 quadros a 60 Hz)
-  e1Repeticoes: 2, e2ExposicaoMs: 166.7,
+  e2ExposicaoMs: 166.7,
   /* Geometria (proporções da altura global Hg, que é fixa em todas as condições) */
   alturaGlobalMax: 360, grade: { distante: [5, 7], proximo: [9, 13] },   // colunas × linhas de posições locais
   glifo: { fixo: 0.10, pequeno: 0.0375, grande: 0.075 },              // altura do glifo / Hg
@@ -327,11 +324,10 @@ function maxIguais(seq) { let m = 1, c = 1; for (let i = 1; i < seq.length; i++)
 /* Embaralha evitando mais de 3 respostas corretas iguais seguidas (até 2000 tentativas). */
 function embaralharRestrito(a, rnd) { let s = a; for (let k = 0; k < 2000; k++) { s = embaralharCom(a.slice(), rnd); if (maxIguais(s) <= 3) return s; } return s; }
 const raf = () => new Promise(r => requestAnimationFrame(r));
-const TOQUE = () => sessao.dispositivo !== "computador";
 
 /* ---------- Geometria e desenho (SVG, sem depender de fonte) ---------- */
 function geometria(tamanho, espacamento) {
-  const disponivelH = innerHeight - (TOQUE() ? 130 : 60);
+  const disponivelH = innerHeight - 60;
   const Hg = Math.round(Math.min(CONFIG.alturaGlobalMax, disponivelH * 0.62, innerWidth * 0.85 * 1.5));
   const [C, R] = CONFIG.grade[espacamento === "proximo" ? "proximo" : "distante"];
   const s = Hg / (R - 1), Wg = s * (C - 1);
@@ -358,26 +354,11 @@ function svgNavon(cfg, g) {
   const corpo = pos.map(([c, r]) => glifo(cfg[1], g.margem + c * g.s, g.margem + r * g.s, g.h, g.w)).join("");
   return { html: `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="#111">${corpo}</svg>`, n: pos.length };
 }
-/* Máscara: traços de H e O sobrepostos em grade densa, cobrindo toda a área do estímulo. */
-function svgMascara(g, rnd) {
-  const W = g.Wg + 2 * g.margem, H = g.Hg + 2 * g.margem, passo = g.Hg / 14, hm = g.Hg * 0.085, wm = hm * CONFIG.larguraGlifo, t = hm * CONFIG.espessura;
-  let s = "";
-  for (let y = g.margem - passo / 2; y <= H - g.margem + passo / 2; y += passo) for (let x = g.margem - passo / 2; x <= W - g.margem + passo / 2; x += passo) {
-    const jx = x + (rnd() - .5) * passo * .6, jy = y + (rnd() - .5) * passo * .6, k = Math.floor(rnd() * 5);
-    if (k === 0) s += `<rect x="${jx - wm / 2}" y="${jy - hm / 2}" width="${t}" height="${hm}"/>`;
-    else if (k === 1) s += `<rect x="${jx - wm / 2}" y="${jy - t / 2}" width="${wm}" height="${t}"/>`;
-    else if (k === 2) s += `<path d="M${jx - wm / 2} ${jy}a${wm / 2} ${hm / 2} 0 0 1 ${wm} 0" fill="none" stroke="#111" stroke-width="${t}"/>`;
-    else if (k === 3) s += `<path d="M${jx - wm / 2} ${jy}a${wm / 2} ${hm / 2} 0 0 0 ${wm} 0" fill="none" stroke="#111" stroke-width="${t}"/>`;
-    else s += `<rect x="${jx + wm / 2 - t}" y="${jy - hm / 2}" width="${t}" height="${hm}"/>`;
-  }
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="#111">${s}</svg>`;
-}
-
 const TAREFA = {
   slug: "percepcao_navon2",
-  versao: "2.0",
+  versao: "2.1",
   titulo: "Tarefa de percepção visual",
-  duracao: "cerca de 5 minutos",
+  duracao: "cerca de 7 minutos",
   somenteComputador: false,
   debriefing: `<p>Nesta tarefa, a letra grande e as letras pequenas às vezes eram iguais e às vezes diferentes. Desde Navon (1977), sabe-se que muitas pessoas percebem a forma geral antes dos detalhes (<strong>precedência global</strong>), e que a letra grande pode atrapalhar a identificação das pequenas quando as duas são diferentes. Também variamos o tempo de exposição e o tamanho e a distância das letras pequenas, para ver como isso muda a percepção. Seus dados são anônimos.</p>`,
 
@@ -406,122 +387,86 @@ const TAREFA = {
     return { quadroMs: q, hz: Math.round(1000 / q) };
   },
   quadros(ms) { return Math.max(1, Math.round(ms / this.quadroMs)); },
-
-  /* Espaço avança as telas de instrução no computador. */
-  instrucao(titulo, corpo, rotulo) {
-    const f = e => { if (e.code === "Space" && $("#t-aviso").classList.contains("ativa")) { e.preventDefault(); $("#b-aviso").click(); } };
-    document.addEventListener("keydown", f);
-    return aviso(titulo, corpo, rotulo).then(() => document.removeEventListener("keydown", f));
-  },
-  restanteMs() { return CONFIG.limiteSessaoMs - (performance.now() - this.t0); },
-  piorCaso(e) {
-    return CONFIG.pistaMs + e.ms + CONFIG.mascaraMs + CONFIG.janelaRespostaMs + CONFIG.itiMs + 4 * this.quadroMs + (e.exp === "treino" ? CONFIG.feedbackMs : 0);
+  /* Espera um clique/toque num dos elementos; devolve {valor, modo, t}. */
+  clique(els) {
+    return new Promise(res => els.forEach(el => el.addEventListener("click", ev => {
+      res({ valor: el.dataset.v, modo: ev.pointerType === "mouse" ? "mouse" : ev.pointerType ? "toque" : (sessao.dispositivo === "computador" ? "mouse" : "toque"), t: performance.now() }); }, { once: true })));
   },
 
-  /* ---------- Uma tentativa ---------- */
+  /* ---------- Uma tentativa ----------
+     1) tela com o nível a identificar (GRANDE/PEQUENA) e botão "Ver figura"; 2) cruz de fixação;
+     3) figura pelo tempo do bloco (contado em quadros); 4) pergunta com os botões H e O, sem limite de tempo. */
   async ensaio(e, nExp, nBloco) {
-    const g = geometria(e.tam, e.esp), est = svgNavon(e.cfg, g), mascara = svgMascara(g, this.rnd);
-    const toque = TOQUE(), p = $("#palco");
-    palco(`<div class="area-navon" id="area"></div>` + (toque ? '<div class="botoes-toque"><button class="btn" data-v="H" disabled>H</button><button class="btn" data-v="O" disabled>O</button></div>' : ""));
-    p.classList.toggle("toque-ativo", toque);
-    const area = p.querySelector("#area"), botoes = [...p.querySelectorAll(".botoes-toque button")];
-    area.style.minHeight = (g.Hg + 2 * g.margem) + "px";
+    const g = geometria(e.tam, e.esp), est = svgNavon(e.cfg, g);
     const palavra = e.nivel === "global" ? "GRANDE" : "PEQUENA";
-    let antecip = 0;
-    const antT = ev => { if (!ev.repeat && ["h", "o"].includes(ev.key.toLowerCase())) antecip++; }, antP = () => antecip++;
-    document.addEventListener("keydown", antT); p.addEventListener("pointerdown", antP);
-    const qP = this.quadros(CONFIG.pistaMs), qE = this.quadros(e.ms), qM = this.quadros(CONFIG.mascaraMs);
+    const p = palco(`<div class="cartao pista"><div class="rotulo">Na próxima figura, identifique a letra</div>
+      <div class="palavra">${palavra}</div><button class="btn" data-v="ok">Ver figura</button></div>`);
+    await this.clique([p.querySelector("button")]);
+    const area = palco(`<div class="area-navon" id="area"></div>`).querySelector("#area");
+    area.style.minHeight = (g.Hg + 2 * g.margem) + "px";
+    let antecip = 0; const antP = () => antecip++;
+    $("#palco").addEventListener("pointerdown", antP);
+    const qF = this.quadros(CONFIG.fixacaoMs), qE = this.quadros(e.ms);
     let t = await raf();
-    const inicioEnsaio = t;
-    area.innerHTML = `<div class="pista"><div class="palavra">${palavra}</div><div class="cruz">+</div></div>`; const tP = t;
-    for (let i = 0; i < qP; i++) t = await raf();
+    area.innerHTML = '<div class="cruz">+</div>'; const tF = t;
+    for (let i = 0; i < qF; i++) t = await raf();
     area.innerHTML = est.html; const tE = t;
     for (let i = 0; i < qE; i++) t = await raf();
-    area.innerHTML = mascara; const tM = t;
-    for (let i = 0; i < qM; i++) t = await raf();
-    document.removeEventListener("keydown", antT); p.removeEventListener("pointerdown", antP);
-    area.innerHTML = `<div class="pergunta"><div class="q">Qual era a letra ${palavra}?</div>${toque ? "" : '<div><span class="teclas">H</span> &nbsp;ou&nbsp; <span class="teclas">O</span></div>'}</div>`;
-    botoes.forEach(b => b.disabled = false);
-    const tR = t;
-    const r = await aguardarResposta({ inicio: tR, limiteMs: CONFIG.janelaRespostaMs, teclas: { h: "H", o: "O" },
-      alvos: botoes.map(el => ({ el, valor: el.dataset.v })) });
-    botoes.forEach(b => b.disabled = true);
-    area.innerHTML = ""; t = await raf(); const tFim = t;       // intervalo entre tentativas: 1 quadro em branco
+    area.innerHTML = ""; const tSai = t;
+    $("#palco").removeEventListener("pointerdown", antP);
+    const pq = palco(`<div class="pergunta"><div class="q">Qual era a letra ${palavra}?</div>
+      <div class="opcoes"><button class="btn opcao" data-v="H">H</button><button class="btn opcao" data-v="O">O</button></div></div>`);
+    const tR = await raf();
+    const r = await this.clique([...pq.querySelectorAll(".opcao")]);
     const efetiva = (a, b) => Math.round((b - a) * 10) / 10;
-    const pistaEf = efetiva(tP, tE), expEf = efetiva(tE, tM), mascEf = efetiva(tM, tR);
-    const perdidos = [[pistaEf, qP], [expEf, qE], [mascEf, qM]].reduce((s, [ef, q]) => s + Math.max(0, Math.round(ef / this.quadroMs) - q), 0);
+    const expEf = efetiva(tE, tSai), fixEf = efetiva(tF, tE);
+    const perdidos = [[fixEf, qF], [expEf, qE]].reduce((s, [ef, q]) => s + Math.max(0, Math.round(ef / this.quadroMs) - q), 0);
     const certa = certaDe(e), cong = e.cfg[0] === e.cfg[1] ? "congruente" : "incongruente";
-    const rel = x => Math.round((x - this.t0) * 10) / 10;
-    this.registros.push({ comuns: {
-        modo_resposta: r.modo, bloco: e.exp === "E1" ? `E1_b${e.bloco}` : e.exp, tipo_ensaio: e.exp === "treino" ? "treino" : "experimental",
-        ensaio_no_bloco: nBloco, condicao: cong, estimulo: e.cfg, resposta: r.valor || "", resposta_correta: certa,
-        correto: r.valor === certa ? 1 : 0, tr_ms: r.tr_ms === null ? "" : r.tr_ms, sem_resposta: r.valor === null ? 1 : 0,
-        antecipacoes: antecip, resposta_muito_rapida: r.tr_ms !== null && r.tr_ms < 150 ? 1 : 0 },
-      extras: {
-        experimento: e.exp, ensaio_no_experimento: nExp, bloco_e1: e.exp === "E1" ? e.bloco : "", semente: this.semente,
-        letra_global: e.cfg[0], letra_local: e.cfg[1], configuracao: e.cfg, congruencia: cong, nivel_alvo: e.nivel,
-        exposicao_planejada_ms: e.ms, exposicao_quadros: qE, exposicao_programada_ms: Math.round(qE * this.quadroMs * 10) / 10, exposicao_efetiva_ms: expEf,
-        pista_planejada_ms: CONFIG.pistaMs, pista_efetiva_ms: pistaEf, mascara_planejada_ms: CONFIG.mascaraMs, mascara_efetiva_ms: mascEf,
-        condicao_espacial: e.cond, tamanho_local: e.tam, espacamento: e.esp,
-        altura_glifo_px: Math.round(g.h * 10) / 10, largura_glifo_px: Math.round(g.w * 10) / 10, espacamento_centros_px: Math.round(g.s * 10) / 10,
-        n_locais: est.n, largura_global_px: g.Wg, altura_global_px: g.Hg,
-        taxa_atualizacao_hz: this.hz, duracao_quadro_ms: Math.round(this.quadroMs * 100) / 100, quadros_perdidos: perdidos,
-        inicio_ensaio_ms: rel(inicioEnsaio), inicio_estimulo_ms: rel(tE), inicio_resposta_ms: rel(tR), fim_ensaio_ms: rel(tFim), ensaio_completo: 1,
-        largura_janela: innerWidth, altura_janela: innerHeight, dpr: devicePixelRatio, tela_cheia: document.fullscreenElement ? 1 : 0 } });
+    const tr = Math.round((r.t - tR) * 10) / 10;
+    registrar({
+      modo_resposta: r.modo, bloco: e.exp === "E1" ? `E1_b${e.bloco}` : e.exp, tipo_ensaio: e.exp === "treino" ? "treino" : "experimental",
+      ensaio_no_bloco: nBloco, condicao: cong, estimulo: e.cfg, resposta: r.valor, resposta_correta: certa,
+      correto: r.valor === certa ? 1 : 0, tr_ms: tr, sem_resposta: 0, antecipacoes: antecip, resposta_muito_rapida: tr < 150 ? 1 : 0
+    }, {
+      experimento: e.exp, ensaio_no_experimento: nExp, bloco_e1: e.exp === "E1" ? e.bloco : "", semente: this.semente,
+      letra_global: e.cfg[0], letra_local: e.cfg[1], configuracao: e.cfg, congruencia: cong, nivel_alvo: e.nivel,
+      exposicao_planejada_ms: e.ms, exposicao_quadros: qE, exposicao_programada_ms: Math.round(qE * this.quadroMs * 10) / 10, exposicao_efetiva_ms: expEf,
+      fixacao_efetiva_ms: fixEf, condicao_espacial: e.cond, tamanho_local: e.tam, espacamento: e.esp,
+      altura_glifo_px: Math.round(g.h * 10) / 10, largura_glifo_px: Math.round(g.w * 10) / 10, espacamento_centros_px: Math.round(g.s * 10) / 10,
+      n_locais: est.n, largura_global_px: g.Wg, altura_global_px: g.Hg,
+      taxa_atualizacao_hz: this.hz, duracao_quadro_ms: Math.round(this.quadroMs * 100) / 100, quadros_perdidos: perdidos,
+      largura_janela: innerWidth, altura_janela: innerHeight, dpr: devicePixelRatio
+    });
     if (e.exp === "treino") {
-      const m = r.valor === null ? ["Sem resposta", "var(--suave)"] : r.valor === certa ? ["Correto", "var(--verde)"] : ["Incorreto", "var(--vermelho)"];
-      area.innerHTML = `<div class="feedback" style="color:${m[1]}">${m[0]}</div>`; await esperar(CONFIG.feedbackMs); area.innerHTML = "";
+      const m = r.valor === certa ? ["Correto", "var(--verde)"] : ["Incorreto", "var(--vermelho)"];
+      palco(`<div class="feedback" style="color:${m[1]}">${m[0]}</div>`); await esperar(CONFIG.feedbackMs);
     }
-  },
-
-  /* Roda uma lista de tentativas respeitando o teto; devolve false se o tempo acabou. */
-  async rodar(lista, contarExp) {
-    for (let i = 0; i < lista.length; i++) {
-      if (this.restanteMs() < this.piorCaso(lista[i])) return false;
-      const e = lista[i], nBloco = e.exp === "E1" ? (contarExp(e) - 1) % 16 + 1 : contarExp(e);
-      await this.ensaio(e, contarExp(e), nBloco); this.conta[e.exp]++;
-    }
-    return true;
+    palco(""); await esperar(CONFIG.intervaloMs);
   },
 
   async executar() {
     this.semente = (crypto.getRandomValues(new Uint32Array(1))[0] % 2147483647) || 20261202;
     this.rnd = gerador(this.semente);
-    this.registros = []; this.conta = { treino: 0, E1: 0, E2: 0 };
     const plano = this.planejar(this.rnd);
-    const tecla = TOQUE() ? "Toque no botão" : "Responda usando o teclado";
+    const acao = sessao.dispositivo === "computador" ? "clique" : "toque";
     const g = geometria("fixo", "fixo"), mini = cfg => svgNavon(cfg, { ...g, Hg: 84, Wg: 56, s: 14, h: 9, w: 6.5, margem: 5 }).html;
-    await this.instrucao("Tarefa de percepção visual", `<p>Você verá letras grandes formadas por várias letras pequenas.</p>
+    await aviso("Tarefa de percepção visual", `<p>Você verá letras grandes formadas por várias letras pequenas.</p>
       <div class="exemplos"><div class="exemplo">${mini("HO")}<div>GRANDE: H<br>PEQUENA: O</div></div><div class="exemplo">${mini("OH")}<div>GRANDE: O<br>PEQUENA: H</div></div></div>
-      <p>Antes de cada apresentação, a tela indicará se você deverá identificar a letra <strong>GRANDE</strong> ou a letra <strong>PEQUENA</strong>.</p>
-      <p>${tecla}: <strong>H</strong> para a letra H; <strong>O</strong> para a letra O.</p>
-      <p>Procure responder com rapidez e precisão. Algumas letras serão exibidas por um tempo muito curto. Se não tiver certeza, tente responder mesmo assim.</p>
-      <p>Você começará com algumas tentativas de treino.</p>`, "Começar treino");
-    if (!TOQUE() && document.documentElement.requestFullscreen) { try { await document.documentElement.requestFullscreen(); } catch (err) {} await esperar(400); }
+      <p>Antes de cada figura, a tela indicará se você deverá identificar a letra <strong>GRANDE</strong> ou a letra <strong>PEQUENA</strong>. Quando estiver pronto(a), ${acao} em <strong>Ver figura</strong>.</p>
+      <p>A figura aparecerá por um instante. Depois, ${acao} na letra que você viu: <strong>H</strong> ou <strong>O</strong>.</p>
+      <p>Algumas figuras serão exibidas por um tempo muito curto. Se não tiver certeza, responda mesmo assim.</p>
+      <p>Você começará com 8 tentativas de treino, com aviso de acerto.</p>`, "Começar treino");
     const taxa = await this.medirTaxa(); this.quadroMs = taxa.quadroMs; this.hz = taxa.hz;
-    this.t0 = performance.now();
-    const cont = { treino: 0, E1: 0, E2: 0 }, contar = e => cont[e.exp], incr = e => ++cont[e.exp];
-    let ok = await this.rodar(plano.treino, incr);
-    if (ok && this.restanteMs() > 3000) {
-      await this.instrucao("Parte 1 — Identificação de letras", `<p>As letras aparecerão na tela por períodos cada vez mais curtos.</p>
-        <p>Antes de cada apresentação, aparecerá <strong>GRANDE</strong> ou <strong>PEQUENA</strong>, indicando qual letra você deverá identificar.</p>
-        <p>Responda <strong>H</strong> ou <strong>O</strong>, mesmo que não tenha certeza.</p>`, "Iniciar parte 1");
-      ok = await this.rodar(plano.e1.flat(), incr);
-    } else ok = false;
-    if (ok && this.restanteMs() > 3000) {
-      await this.instrucao("Parte 2 — Identificação de letras", `<p>Agora, a aparência das letras poderá mudar. As letras pequenas poderão variar de tamanho e distância entre si.</p>
-        <p>Continue identificando a letra indicada na tela: <strong>GRANDE</strong> ou <strong>PEQUENA</strong>.</p>
-        <p>${TOQUE() ? "Use os mesmos botões" : "Use as mesmas teclas"} <strong>H</strong> e <strong>O</strong>.</p>`, "Iniciar parte 2");
-      ok = await this.rodar(plano.e2, incr);
-    } else ok = false;
-    const duracao = Math.round(performance.now() - this.t0);
-    $("#palco").classList.remove("toque-ativo");
-    if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (err) {} }
-    const total = this.conta.treino + this.conta.E1 + this.conta.E2;
-    for (const r of this.registros) registrar(r.comuns, Object.assign(r.extras, {
-      motivo_encerramento: ok ? "concluida" : "limite_tempo", ensaios_previstos: 152, ensaios_concluidos: total,
-      ensaios_e1_concluidos: this.conta.E1, ensaios_e2_concluidos: this.conta.E2, duracao_sessao_ativa_ms: duracao }));
-    await aviso(ok ? "Tarefa concluída" : "Tempo da sessão encerrado", "<p>Obrigado pela participação!</p>", "Continuar");
+    const cont = { treino: 0, E1: 0, E2: 0 };
+    const rodar = async lista => { for (const e of lista) { const n = ++cont[e.exp]; await this.ensaio(e, n, e.exp === "E1" ? (n - 1) % 16 + 1 : n); } };
+    await rodar(plano.treino);
+    await aviso("Parte 1 de 2 — Identificação de letras", `<p>O treino acabou. Agora não haverá mais aviso de acerto ou erro.</p>
+      <p>As figuras aparecerão por períodos cada vez mais curtos. Antes de cada uma, aparecerá <strong>GRANDE</strong> ou <strong>PEQUENA</strong>, indicando qual letra você deverá identificar.</p>
+      <p>Responda <strong>H</strong> ou <strong>O</strong>, mesmo que não tenha certeza.</p>`, "Iniciar parte 1");
+    await rodar(plano.e1.flat());
+    await aviso("Parte 2 de 2 — Identificação de letras", `<p>Agora, a aparência das letras poderá mudar. As letras pequenas poderão variar de tamanho e distância entre si.</p>
+      <p>Continue identificando a letra indicada na tela: <strong>GRANDE</strong> ou <strong>PEQUENA</strong>.</p>`, "Iniciar parte 2");
+    await rodar(plano.e2);
   }
 };
 
