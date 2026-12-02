@@ -72,6 +72,13 @@
   .quadrado { width:150px; height:150px; border-radius:12px; }
   .filtro .acoes { justify-content:center; }
   .filtro button.btn { min-width:130px; }
+  /* Etapa 2: linha preta separando núcleo e moldura (fica por dentro da moldura; proporções mantidas) */
+  .circulo.moldura { box-shadow:inset 0 0 0 3px #111; }
+  .circulo.mini.moldura { box-shadow:inset 0 0 0 2px #111; }
+  /* Etapa 4: algarismo-alvo dentro de um quadrado preto (contorno) = contar os vermelhos */
+  .alvo.quadro { border:5px solid #111; padding:6px 16px; line-height:1; }
+  .conj.mini .alvo.quadro { border-width:3px; padding:3px 8px; }
+  #palco.clicavel { cursor:pointer; }
 
 </style>
 </head>
@@ -302,52 +309,56 @@ document.addEventListener("DOMContentLoaded", () => {
    TAREFA — 03 Funções Executivas: Go/No-Go em quatro etapas (spec v2, 01/12/2026)
    ===================================================================== */
 const VERDE = "#22A55B", VERMELHO = "#E04848";
+const toqueOuClique = (minusc = false) => { const v = sessao.dispositivo === "computador" ? "Clique" : "Toque"; return minusc ? v.toLowerCase() : v; };
+const verbo = () => sessao.dispositivo === "computador" ? "clicar" : "tocar";
 const hex = c => c === "verde" ? VERDE : VERMELHO;
 const sorteio = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
 function circuloHTML(centro, borda, mini = false) {
   const b = borda ? `border:${mini ? 7 : 18}px solid ${hex(borda)};` : "";
-  return `<div class="circulo${mini ? " mini" : ""}" style="background:${hex(centro)};${b}"></div>`;
+  return `<div class="circulo${mini ? " mini" : ""}${borda ? " moldura" : ""}" style="background:${hex(centro)};${b}"></div>`;
 }
-function conjuntoHTML(alvo, digitos, cores, mini = false) {
-  return `<div class="conj${mini ? " mini" : ""}"><div class="alvo">${alvo}</div><div class="fileira">${
+function conjuntoHTML(alvo, digitos, cores, mini = false, quadro = false) {
+  return `<div class="conj${mini ? " mini" : ""}"><div class="alvo${quadro ? " quadro" : ""}">${alvo}</div><div class="fileira">${
     digitos.map((d, i) => `<span style="color:${hex(cores[i])}">${d}</span>`).join("")}</div></div>`;
 }
 
-/* Sequência das etapas 1–2: corridas de Go (comprimentos dados) antes de cada No-Go, + Go finais. */
-function sequenciaGoNoGo(corridas, finais) {
-  const seq = [];
-  for (const n of embaralhar(corridas.slice())) { for (let i = 0; i < n; i++) seq.push("go"); seq.push("nogo"); }
-  for (let i = 0; i < finais; i++) seq.push("go");
-  return seq;
+/* Gerador pseudoaleatório com semente fixa (mulberry32): mesma sequência para todos os participantes. */
+function gerador(semente) { let a = semente >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function embaralharCom(a, rnd) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+/* Sequência equilibrada Go/No-Go sem mais de 3 iguais seguidos. */
+function sequenciaEquilibrada(nGo, nNo) {
+  const base = [...Array(nGo).fill("go"), ...Array(nNo).fill("nogo")];
+  for (let t = 0; t < 5000; t++) { const s = embaralhar(base.slice()); let ok = true;
+    for (let i = 3; i < s.length && ok; i++) if (s[i] === s[i-1] && s[i] === s[i-2] && s[i] === s[i-3]) ok = false;
+    if (ok) return s; }
+  return embaralhar(base.slice());
 }
 /* Fileira de 6 algarismos (0–6) com 'qtdVerdes' algarismos verdes em posições sorteadas. */
-function fileira(qtdVerdes) {
-  const digitos = Array.from({ length: 6 }, () => sorteio(0, 6));
-  const pos = embaralhar([0, 1, 2, 3, 4, 5]).slice(0, qtdVerdes);
+function fileira(qtdVerdes, rnd = Math.random) {
+  const digitos = Array.from({ length: 6 }, () => Math.floor(rnd() * 7));
+  const pos = embaralharCom([0, 1, 2, 3, 4, 5], rnd).slice(0, qtdVerdes);
   const cores = digitos.map((_, i) => pos.includes(i) ? "verde" : "vermelho");
   return { digitos, cores, qtd_verdes: qtdVerdes, qtd_vermelhos: 6 - qtdVerdes };
 }
 
 const TAREFA = {
   slug: "fe_gonogo",
-  versao: "1.0",
+  versao: "1.1",
   titulo: "Tarefa de atenção e controle de respostas",
-  duracao: "cerca de 12 minutos",
+  duracao: "cerca de 10 minutos",
   somenteComputador: false,
   debriefing: "<p>Esta tarefa avalia a atenção e o controle de respostas.</p>",
 
   /* ---------- Montagem dos ensaios ---------- */
   etapa12(etapa, treino) {
-    let seq;
-    if (treino) seq = embaralhar([["go","go","nogo","go","nogo","go"], ["go","nogo","go","go","nogo","go"], ["go","go","nogo","go","go","nogo"]])[0];
-    else if (etapa === 1) seq = sequenciaGoNoGo([1,2,3,4,5,6,7, 1,2,2,2,2,2,2,1], 3);   // 60: 45 Go / 15 No-Go
-    else seq = sequenciaGoNoGo([1,2,3,4,5,6,7, 1,1,1,1,2], 2);                            // 48: 36 Go / 12 No-Go
+    const n = treino ? 3 : 18;                                   // Go = No-Go (equilibrado)
+    const seq = sequenciaEquilibrada(n, n);
     let centrosGo = [], centrosNoGo = [];
-    if (etapa === 2) {
-      const nGo = seq.filter(s => s === "go").length, nNo = seq.length - nGo;
-      centrosGo = embaralhar([...Array(nGo / 2).fill("verde"), ...Array(nGo / 2).fill("vermelho")]);
-      centrosNoGo = embaralhar([...Array(nNo / 2).fill("vermelho"), ...Array(nNo / 2).fill("verde")]);
+    if (etapa === 2) {                                           // metade congruente, metade incongruente em cada tipo
+      const meio = k => embaralhar([...Array(Math.ceil(k / 2)).fill("verde"), ...Array(Math.floor(k / 2)).fill("vermelho")]);
+      centrosGo = meio(n); centrosNoGo = meio(n).map(c => c === "verde" ? "vermelho" : "verde");
     }
     let corrida = 0;
     return seq.map(tipo => {
@@ -358,71 +369,83 @@ const TAREFA = {
       return e;
     });
   },
-  etapa34(etapa, treino) {
-    const lista = [];
+  etapa3(treino) {
+    const etapa = 3, lista = [];
     if (treino) {
       for (const tipo of embaralhar(["go", "go", "nogo", "nogo"])) {
         const t = sorteio(1, 5), d = Math.random() < .5 ? 1 : -1;
-        const regra = tipo === "go" ? t : t + d;                 // contagem da cor da regra
-        const qv = etapa === 3 ? regra : 6 - regra;
-        lista.push({ etapa, tipo, alvo: t, ...fileira(qv), tipo_nogo: tipo === "nogo" && etapa === 4 ? "outro" : "" });
+        lista.push({ etapa, tipo, alvo: t, regra: "verdes", quadro: false, ...fileira(tipo === "go" ? t : t + d), tipo_nogo: "" });
       }
       return lista;
     }
     const dist = embaralhar([...Array(7).fill(1), ...Array(7).fill(2)]);
-    const slotsNoGo = []; for (let t = 0; t <= 6; t++) slotsNoGo.push(t, t);
-    const persev = etapa === 4 ? new Set(embaralhar(slotsNoGo.map((t, i) => i).filter(i => slotsNoGo[i] !== 3)).slice(0, 7)) : new Set();
-    for (let t = 0; t <= 6; t++) for (let k = 0; k < 3; k++)
-      lista.push({ etapa, tipo: "go", alvo: t, ...fileira(etapa === 3 ? t : 6 - t), tipo_nogo: "" });
-    slotsNoGo.forEach((t, i) => {
-      if (etapa === 3) {
+    for (let t = 0; t <= 6; t++) {
+      for (let k = 0; k < 3; k++) lista.push({ etapa, tipo: "go", alvo: t, regra: "verdes", quadro: false, ...fileira(t), tipo_nogo: "" });
+      for (let k = 0; k < 2; k++) {
         const d = dist.pop(), op = [t - d, t + d].filter(v => v >= 0 && v <= 6);
-        lista.push({ etapa, tipo: "nogo", alvo: t, ...fileira(op[sorteio(0, op.length - 1)]), tipo_nogo: "" });
-      } else if (persev.has(i)) {
-        lista.push({ etapa, tipo: "nogo", alvo: t, ...fileira(t), tipo_nogo: "perseveracao" });   // alvo = nº de verdes
-      } else {
-        const pref = dist.pop(), ops = [];
-        for (const d of [pref, 3 - pref]) for (const s of embaralhar([-1, 1])) {
-          const qverm = t + s * d;
-          if (qverm >= 0 && qverm <= 6 && 6 - qverm !== t) ops.push(qverm);
-        }
-        lista.push({ etapa, tipo: "nogo", alvo: t, ...fileira(6 - ops[0]), tipo_nogo: "outro" });
+        lista.push({ etapa, tipo: "nogo", alvo: t, regra: "verdes", quadro: false, ...fileira(op[sorteio(0, op.length - 1)]), tipo_nogo: "" });
       }
-    });
+    }
     return embaralhar(lista);
+  },
+
+  /* Etapa 4: regra mista. Sem quadrado = contar verdes; alvo dentro do quadrado preto = contar vermelhos.
+     36 ensaios: 18 por regra, cada regra com 9 Go e 9 No-Go. Nos No-Go, 5 de "regra trocada" (o alvo bate com a
+     contagem da OUTRA cor: perseveração na regra dos vermelhos, intrusão na dos verdes) e 4 "outros" (±1/±2).
+     Ordem e algarismos gerados com semente fixa: iguais para todos os participantes. */
+  etapa4(treino) {
+    const etapa = 4;
+    const rnd = treino ? Math.random : gerador(20261202);
+    const item = (regra, tipo, alvo, qtdRegra, tipoNogo) => {
+      const qv = regra === "verdes" ? qtdRegra : 6 - qtdRegra;
+      return { etapa, tipo, alvo, regra, quadro: regra === "vermelhos", ...fileira(qv, rnd), tipo_nogo: tipoNogo };
+    };
+    if (treino) return embaralhar([
+      item("verdes", "go", 4, 4, ""), item("vermelhos", "go", 2, 2, ""),
+      item("verdes", "nogo", 3, 4, "outro"), item("vermelhos", "nogo", 4, 2, "perseveracao"),
+      item("vermelhos", "go", 5, 5, ""), item("verdes", "nogo", 1, 5, "intrusao")
+    ]);
+    const lista = [];
+    for (const regra of ["verdes", "vermelhos"]) {
+      for (const t of [0, 1, 2, 3, 4, 5, 6, 2, 4]) lista.push(item(regra, "go", t, t, ""));
+      // regra trocada: alvo = contagem da outra cor (≠ contagem da regra, então t ≠ 3)
+      for (const t of [0, 1, 2, 4, 5]) lista.push(item(regra, "nogo", t, 6 - t, regra === "vermelhos" ? "perseveracao" : "intrusao"));
+      // outros: ±1/±2 da contagem da regra, sem coincidir com a outra cor
+      for (const [t, d] of [[1, 1], [3, 2], [4, -1], [6, -2]]) lista.push(item(regra, "nogo", t, t + d, "outro"));
+    }
+    return embaralharCom(lista, rnd);
   },
 
   /* ---------- Resposta ---------- */
   /* Escuta espaço (computador) ou toque (celular/tablet) desde 'inicio' por 'duracaoMs'.
      Se 'encerra' for verdadeiro, termina na primeira resposta. Retorna {tr_ms, modo} ou {tr_ms:null}. */
-  janela(inicio, duracaoMs, encerra) {
+  /* Escuta clique ou toque em qualquer ponto da tela, desde 'inicio', por até 'duracaoMs'; termina na primeira resposta.
+     Retorna {tr_ms, modo} ou {tr_ms: null}. Teclado não é aceito. */
+  janela(inicio, duracaoMs) {
     return new Promise(res => {
-      let r = null, timer;
-      const fechar = () => { document.removeEventListener("keydown", tecla); document.removeEventListener("pointerdown", toque); clearTimeout(timer); res(r || { tr_ms: null, modo: "" }); };
-      const marca = modo => { if (r) return; r = { tr_ms: Math.round((performance.now() - inicio) * 10) / 10, modo }; if (encerra) fechar(); };
-      const tecla = e => { if (e.repeat || e.code !== "Space") return; e.preventDefault(); marca("teclado"); };
-      const toque = e => { if (sessao.dispositivo === "computador") return; e.preventDefault(); marca("toque"); };
-      document.addEventListener("keydown", tecla); document.addEventListener("pointerdown", toque);
-      timer = setTimeout(fechar, Math.max(0, duracaoMs - (performance.now() - inicio)));
+      let timer;
+      const fechar = r => { document.removeEventListener("pointerdown", toque); clearTimeout(timer); res(r); };
+      const toque = e => { e.preventDefault(); fechar({ tr_ms: Math.round((performance.now() - inicio) * 10) / 10, modo: e.pointerType === "mouse" ? "mouse" : "toque" }); };
+      document.addEventListener("pointerdown", toque);
+      timer = setTimeout(() => fechar({ tr_ms: null, modo: "" }), Math.max(0, duracaoMs - (performance.now() - inicio)));
     });
   },
-  /* Conta espaços/toques fora da janela (antecipações). */
+  /* Conta cliques/toques fora da janela (antecipações). */
   antecipar() {
-    let n = 0;
-    const f = e => { if (e.type === "keydown" ? (!e.repeat && e.code === "Space") : sessao.dispositivo !== "computador") n++; };
-    document.addEventListener("keydown", f); document.addEventListener("pointerdown", f);
-    return () => { document.removeEventListener("keydown", f); document.removeEventListener("pointerdown", f); return n; };
+    let n = 0; const f = () => n++;
+    document.addEventListener("pointerdown", f);
+    return () => { document.removeEventListener("pointerdown", f); return n; };
   },
 
   registrarEnsaio(e, r, antecipacoes, bloco, n, tipoEnsaio) {
     const respondeu = r.tr_ms !== null, go = e.tipo === "go";
     const correto = go === respondeu ? 1 : 0;
-    const regra = e.etapa === 3 ? e.qtd_verdes : e.qtd_vermelhos;
-    const descr = e.etapa === 1 ? `circulo ${e.centro}` : e.etapa === 2 ? `centro ${e.centro}, borda ${e.borda}` : `alvo ${e.alvo}, fileira ${e.digitos.join("")}`;
+    const regra = e.etapa >= 3 ? (e.regra === "verdes" ? e.qtd_verdes : e.qtd_vermelhos) : null;
+    const descr = e.etapa === 1 ? `circulo ${e.centro}` : e.etapa === 2 ? `centro ${e.centro}, borda ${e.borda}` : `alvo ${e.alvo}${e.quadro ? " (quadrado)" : ""}, fileira ${e.digitos.join("")}`;
     registrar({
       modo_resposta: respondeu ? r.modo : "", bloco, tipo_ensaio: tipoEnsaio, ensaio_no_bloco: n,
-      condicao: e.etapa === 2 ? (e.centro === e.borda ? "congruente" : "incongruente") : e.tipo,
-      estimulo: descr, resposta: respondeu ? (r.modo === "teclado" ? "espaco" : "toque") : "nenhuma",
+      condicao: e.etapa === 2 ? (e.centro === e.borda ? "congruente" : "incongruente") : e.etapa === 4 ? `regra_${e.regra}` : e.tipo,
+      estimulo: descr, resposta: respondeu ? (r.modo === "mouse" ? "clique" : "toque") : "nenhuma",
       resposta_correta: go ? "responder" : "nao_responder", correto,
       tr_ms: respondeu ? r.tr_ms : "", sem_resposta: respondeu ? 0 : 1, antecipacoes,
       resposta_muito_rapida: respondeu && r.tr_ms < 150 ? 1 : 0
@@ -433,10 +456,14 @@ const TAREFA = {
       cores_digitos: e.etapa >= 3 ? e.cores.map(c => c === "verde" ? "V" : "R").join("") : "",
       qtd_verdes: e.etapa >= 3 ? e.qtd_verdes : "", qtd_vermelhos: e.etapa >= 3 ? e.qtd_vermelhos : "",
       distancia_alvo: e.etapa >= 3 ? Math.abs(e.alvo - regra) : "", tipo_nogo: e.etapa === 4 && !go ? e.tipo_nogo : "",
+      regra_ensaio: e.etapa >= 3 ? e.regra : "", quadrado: e.etapa === 4 ? (e.quadro ? 1 : 0) : "",
+      troca_regra: e.etapa === 4 ? (this.regraAnterior && this.regraAnterior !== e.regra ? 1 : 0) : "",
       n_go_precedentes: e.etapa <= 2 ? e.n_go_precedentes : "",
       erro_comissao: !go && respondeu ? 1 : 0, erro_omissao: go && !respondeu ? 1 : 0,
-      erro_perseveracao: e.tipo_nogo === "perseveracao" && respondeu ? 1 : 0
+      erro_perseveracao: e.tipo_nogo === "perseveracao" && respondeu ? 1 : 0,
+      erro_regra_trocada: (e.tipo_nogo === "perseveracao" || e.tipo_nogo === "intrusao") && respondeu ? 1 : 0
     });
+    if (e.etapa === 4) this.regraAnterior = e.regra;
     return correto;
   },
   async feedback(correto) {
@@ -445,36 +472,22 @@ const TAREFA = {
   },
 
   /* ---------- Blocos ---------- */
-  async bloco12(lista, bloco, tipoEnsaio) {
-    const fix = '<div class="fix-cinza">+</div>';
-    const p = palco(fix);
-    let ant = this.antecipar(); await esperar(sorteio(1000, 1500));
-    for (let i = 0; i < lista.length; i++) {
-      const e = lista[i], isi = sorteio(1000, 1500);
-      p.innerHTML = e.etapa === 1 ? circuloHTML(e.centro) : circuloHTML(e.centro, e.borda);
-      const inicio = await proximoQuadro();
-      const antecipacoes = ant();
-      const prom = this.janela(inicio, 400 + isi, false);
-      setTimeout(() => { p.innerHTML = fix; }, Math.max(0, 400 - (performance.now() - inicio)));
-      const r = await prom;
-      const c = this.registrarEnsaio(e, r, antecipacoes, bloco, i + 1, tipoEnsaio);
-      if (tipoEnsaio === "treino") { await this.feedback(c); palco(fix); await esperar(1000); }
-      ant = this.antecipar();
-    }
-    ant();
-  },
-  async bloco34(lista, bloco, tipoEnsaio) {
+  /* Cruz cinza no intervalo (1000–1500 ms) → estímulo até o clique/toque ou até o limite → próximo. */
+  async bloco(lista, bloco, tipoEnsaio, limiteMs) {
+    this.regraAnterior = null;
+    $("#palco").classList.add("clicavel");
     for (let i = 0; i < lista.length; i++) {
       const e = lista[i];
       const p = palco('<div class="fix-cinza">+</div>');
       const ant = this.antecipar(); await esperar(sorteio(1000, 1500));
-      p.innerHTML = conjuntoHTML(e.alvo, e.digitos, e.cores);
+      p.innerHTML = e.etapa === 1 ? circuloHTML(e.centro) : e.etapa === 2 ? circuloHTML(e.centro, e.borda) : conjuntoHTML(e.alvo, e.digitos, e.cores, false, e.quadro);
       const inicio = await proximoQuadro();
       const antecipacoes = ant();
-      const r = await this.janela(inicio, 3000, true);
+      const r = await this.janela(inicio, limiteMs);
       const c = this.registrarEnsaio(e, r, antecipacoes, bloco, i + 1, tipoEnsaio);
       if (tipoEnsaio === "treino") await this.feedback(c);
     }
+    $("#palco").classList.remove("clicavel");
   },
 
   /* ---------- Filtro de cores ---------- */
@@ -490,21 +503,22 @@ const TAREFA = {
   },
 
   textosEtapa: {
-    1: { regra: "Pressione a barra de espaço (ou toque na tela) o mais rápido possível quando o círculo for <strong>verde</strong>. <strong>NÃO</strong> pressione quando o círculo for <strong>vermelho</strong>.",
-         ex: () => [[circuloHTML("verde", null, true), "verde → pressione"], [circuloHTML("vermelho", null, true), "vermelho → não pressione"]] },
-    2: { regra: "Agora o círculo tem uma borda. Pressione o mais rápido possível quando a <strong>borda</strong> for <strong>verde</strong>. <strong>NÃO</strong> pressione quando a <strong>borda</strong> for <strong>vermelha</strong>. Ignore a cor do centro.",
-         ex: () => [[circuloHTML("vermelho", "verde", true), "borda verde → pressione"], [circuloHTML("verde", "vermelho", true), "borda vermelha → não pressione"]] },
-    3: { regra: "Agora aparecem um número preto e uma fileira de 6 algarismos coloridos. Pressione o mais rápido possível quando o número preto for igual à <strong>quantidade de algarismos verdes</strong>. <strong>NÃO</strong> pressione quando não for igual. Conte quantos algarismos são verdes; não some os valores. Você tem até 3 segundos.",
-         ex: () => [[conjuntoHTML(4, [2,6,0,5,3,2], ["verde","verde","vermelho","verde","verde","vermelho"], true), "4 verdes → pressione"],
-                    [conjuntoHTML(3, [4,1,0,0,3,2], ["verde","verde","verde","vermelho","verde","vermelho"], true), "4 verdes, não 3 → não pressione"]] },
-    4: { regra: "<strong>A regra mudou: agora conte os vermelhos.</strong> Pressione o mais rápido possível quando o número preto for igual à <strong>quantidade de algarismos vermelhos</strong>. <strong>NÃO</strong> pressione quando não for igual. Você tem até 3 segundos.",
-         ex: () => [[conjuntoHTML(2, [1,1,4,1,4,1], ["verde","verde","verde","vermelho","verde","vermelho"], true), "2 vermelhos → pressione"],
-                    [conjuntoHTML(2, [1,1,4,1,4,1], ["verde","verde","verde","vermelho","verde","verde"], true), "1 vermelho, não 2 → não pressione"]] }
+    1: { regra: () => `${toqueOuClique()} na tela o mais rápido possível quando o círculo for <strong>verde</strong>. <strong>NÃO</strong> ${toqueOuClique(true)} quando o círculo for <strong>vermelho</strong>. O círculo some quando você ${verbo()} ou depois de 2 segundos.`,
+         ex: () => [[circuloHTML("verde", null, true), "verde → " + toqueOuClique(true)], [circuloHTML("vermelho", null, true), "vermelho → não " + toqueOuClique(true)]] },
+    2: { regra: () => `Agora o círculo tem uma moldura, separada do centro por uma linha preta. ${toqueOuClique()} o mais rápido possível quando a <strong>moldura</strong> for <strong>verde</strong>. <strong>NÃO</strong> ${toqueOuClique(true)} quando a <strong>moldura</strong> for <strong>vermelha</strong>. Ignore a cor do centro.`,
+         ex: () => [[circuloHTML("vermelho", "verde", true), "moldura verde → " + toqueOuClique(true)], [circuloHTML("verde", "vermelho", true), "moldura vermelha → não " + toqueOuClique(true)]] },
+    3: { regra: () => `Agora aparecem um número preto e uma fileira de 6 algarismos coloridos. ${toqueOuClique()} o mais rápido possível quando o número preto for igual à <strong>quantidade de algarismos verdes</strong>. <strong>NÃO</strong> ${toqueOuClique(true)} quando não for igual. Conte quantos algarismos são verdes; não some os valores. Você tem até 3 segundos.`,
+         ex: () => [[conjuntoHTML(4, [2,6,0,5,3,2], ["verde","verde","vermelho","verde","verde","vermelho"], true), "4 verdes → " + toqueOuClique(true)],
+                    [conjuntoHTML(3, [4,1,0,0,3,2], ["verde","verde","verde","vermelho","verde","vermelho"], true), "4 verdes, não 3 → não " + toqueOuClique(true)]] },
+    4: { regra: () => `Você deve continuar fazendo da mesma maneira que a etapa passada, ou seja, se o algarismo preto corresponder ao número de algarismos verdes, você deve ${verbo()}. Contudo, quando o algarismo preto aparecer <strong>dentro de um quadrado preto</strong>, você deve mudar a regra e verificar se o algarismo preto corresponde à quantidade de algarismos de cor <strong>vermelha</strong>.`,
+         ex: () => [[conjuntoHTML(4, [2,6,0,5,3,2], ["verde","verde","vermelho","verde","verde","vermelho"], true), "sem quadrado: 4 verdes → " + toqueOuClique(true)],
+                    [conjuntoHTML(2, [1,1,4,1,4,1], ["verde","verde","verde","vermelho","verde","vermelho"], true, true), "com quadrado: 2 vermelhos → " + toqueOuClique(true)],
+                    [conjuntoHTML(4, [2,6,0,5,3,2], ["verde","verde","vermelho","verde","verde","vermelho"], true, true), "com quadrado: 2 vermelhos, não 4 → não " + toqueOuClique(true)]] }
   },
   telaEtapa(n) {
     const t = this.textosEtapa[n];
     const ex = t.ex().map(([h, txt]) => `<div class="exemplo">${h}<div class="resp">${txt}</div></div>`).join("");
-    return aviso(`Etapa ${n} de 4`, `<p>${t.regra}</p><div class="exemplos">${ex}</div><p class="suave">Primeiro, algumas tentativas de treino com aviso de acerto.</p>`, "Começar o treino");
+    return aviso(`Etapa ${n} de 4`, `<p>${t.regra()}</p><div class="exemplos">${ex}</div><p class="suave">Primeiro, algumas tentativas de treino com aviso de acerto.</p>`, "Começar o treino");
   },
 
   async executar() {
@@ -514,16 +528,15 @@ const TAREFA = {
       return;
     }
     await aviso("Instruções", `<p>Nesta tarefa você vai responder o mais rápido possível a alguns estímulos e segurar a resposta diante de outros.</p>
-      <p>${sessao.dispositivo === "computador" ? "Responda com a <strong>barra de espaço</strong>." : "Responda <strong>tocando em qualquer ponto da tela</strong>."}</p>
+      <p>Responda ${sessao.dispositivo === "computador" ? "<strong>clicando em qualquer ponto da tela</strong>" : "<strong>tocando em qualquer ponto da tela</strong>"}.</p>
       <p>São 4 etapas, cada uma com uma regra. Antes de cada etapa você verá a regra e alguns exemplos.</p>`, "Continuar");
     for (const n of [1, 2, 3, 4]) {
       await this.telaEtapa(n);
-      const bloco = `etapa_${n}`;
-      if (n <= 2) await this.bloco12(this.etapa12(n, true), bloco, "treino");
-      else await this.bloco34(this.etapa34(n, true), bloco, "treino");
+      const bloco = `etapa_${n}`, limite = n <= 2 ? 2000 : 3000;
+      const gerar = t => n <= 2 ? this.etapa12(n, t) : n === 3 ? this.etapa3(t) : this.etapa4(t);
+      await this.bloco(gerar(true), bloco, "treino", limite);
       await aviso("O treino acabou", "<p>Agora começa para valer. Não haverá mais aviso de acerto ou erro.</p>", "Começar");
-      if (n <= 2) await this.bloco12(this.etapa12(n, false), bloco, "experimental");
-      else await this.bloco34(this.etapa34(n, false), bloco, "experimental");
+      await this.bloco(gerar(false), bloco, "experimental", limite);
     }
   }
 };

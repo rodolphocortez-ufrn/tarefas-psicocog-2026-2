@@ -263,3 +263,22 @@ Por sessão (calcular na análise, não precisa de coluna): duração total de c
   - As ilustrações estão embutidas no PDF; não existem como arquivos de imagem separados. Descritas por extenso na seção 2.
 - `ESPECIFICACAO.md` (versão original da spec 03, enviada como `8a024149-ESPECIFICACAO.md`).
 - `AGENTS.md`, `BASE-TECNICA.md` e `VALIDACAO.md` (regras de geração, base técnica e checklist de validação do projeto).
+
+
+---
+
+## Adendo 02/12/2026 — ajustes do professor (versão da tarefa `1.1`)
+
+1. **Resposta só por clique ou toque** em qualquer ponto da tela; a barra de espaço deixou de valer. `resposta` = `clique` / `toque` / `nenhuma`.
+2. **Etapas 1 e 2:** o estímulo fica na tela até o clique/toque ou até **2 s** (antes: 400 ms + janela até o próximo estímulo). Cruz cinza no intervalo de 1000–1500 ms; cliques no intervalo contam como antecipações.
+3. **Etapa 2:** linha preta (3 px) entre a moldura e o núcleo, por dentro da moldura, mantendo as proporções (Ø 160 px, moldura 18 px). Regra e métricas mantidas. A instrução passou a dizer "moldura".
+4. **Etapas 1 e 2 equilibradas:** 36 ensaios cada, 18 Go e 18 No-Go, ordem aleatória por participante sem mais de 3 iguais seguidos. Etapa 2: 9 de cada combinação moldura × núcleo. Treino: 6 ensaios (3 Go, 3 No-Go). `n_go_precedentes` continua gravado.
+   - Observação para a análise e o pôster: com 50% de Go, a tendência automática de responder fica bem mais fraca do que com 75%. As comissões devem diminuir, e a H1 (efeito das sequências de Go) perde força, porque agora as sequências de Go são curtas (no máximo 3).
+5. **Etapa 3:** sem mudança de desenho (35 ensaios, 21 Go / 14 No-Go, até 3 s), só a resposta por clique/toque.
+6. **Etapa 4 — regra mista** (substitui a "contar vermelhos" em bloco):
+   - Instrução: "Você deve continuar fazendo da mesma maneira que a etapa passada, ou seja, se o algarismo preto corresponder ao número de algarismos verdes, você deve clicar (tocar). Contudo, quando o algarismo preto aparecer dentro de um quadrado preto, você deve mudar a regra e verificar se o algarismo preto corresponde à quantidade de algarismos de cor vermelha." (corrigida a repetição "continuar fazendo continuar fazendo"). Três exemplos ilustrados.
+   - Quadrado preto = contorno preto em volta do algarismo-alvo (o algarismo continua preto e visível).
+   - 36 ensaios: 18 sem quadrado (contar verdes) e 18 com quadrado (contar vermelhos); em cada regra, 9 Go e 9 No-Go. Nos No-Go de cada regra: 5 de **regra trocada** (o alvo bate com a contagem da outra cor: `perseveracao` na regra dos vermelhos, `intrusao` na dos verdes) e 4 `outro` (±1/±2).
+   - **Ordem e algarismos iguais para todos** (sorteio com semente fixa). Treino: 6 ensaios (3 de cada regra, incluindo 1 de perseveração e 1 de intrusão), com feedback.
+   - Novas colunas: `regra_ensaio` (verdes/vermelhos, também na etapa 3), `quadrado` (1/0), `troca_regra` (1 quando a regra muda em relação ao ensaio anterior, para o custo de troca), `erro_regra_trocada` (respondeu num No-Go de regra trocada). `condicao` na etapa 4 = `regra_verdes` / `regra_vermelhos`; `distancia_alvo` usa a contagem da regra do ensaio.
+7. Duração anunciada: cerca de 10 minutos.
