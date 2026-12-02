@@ -345,7 +345,7 @@ function fileira(qtdVerdes, rnd = Math.random) {
 
 const TAREFA = {
   slug: "fe_gonogo",
-  versao: "1.1",
+  versao: "1.2",
   titulo: "Tarefa de atenção e controle de respostas",
   duracao: "cerca de 10 minutos",
   somenteComputador: false,
@@ -503,7 +503,7 @@ const TAREFA = {
   },
 
   textosEtapa: {
-    1: { regra: () => `${toqueOuClique()} na tela o mais rápido possível quando o círculo for <strong>verde</strong>. <strong>NÃO</strong> ${toqueOuClique(true)} quando o círculo for <strong>vermelho</strong>. O círculo some quando você ${verbo()} ou depois de 2 segundos.`,
+    1: { regra: () => `${toqueOuClique()} na tela o mais rápido possível quando o círculo for <strong>verde</strong>. <strong>NÃO</strong> ${toqueOuClique(true)} quando o círculo for <strong>vermelho</strong>. O círculo some quando você ${verbo()} ou depois de pouco mais de 1 segundo.`,
          ex: () => [[circuloHTML("verde", null, true), "verde → " + toqueOuClique(true)], [circuloHTML("vermelho", null, true), "vermelho → não " + toqueOuClique(true)]] },
     2: { regra: () => `Agora o círculo tem uma moldura, separada do centro por uma linha preta. ${toqueOuClique()} o mais rápido possível quando a <strong>moldura</strong> for <strong>verde</strong>. <strong>NÃO</strong> ${toqueOuClique(true)} quando a <strong>moldura</strong> for <strong>vermelha</strong>. Ignore a cor do centro.`,
          ex: () => [[circuloHTML("vermelho", "verde", true), "moldura verde → " + toqueOuClique(true)], [circuloHTML("verde", "vermelho", true), "moldura vermelha → não " + toqueOuClique(true)]] },
@@ -532,7 +532,7 @@ const TAREFA = {
       <p>São 4 etapas, cada uma com uma regra. Antes de cada etapa você verá a regra e alguns exemplos.</p>`, "Continuar");
     for (const n of [1, 2, 3, 4]) {
       await this.telaEtapa(n);
-      const bloco = `etapa_${n}`, limite = n <= 2 ? 2000 : 3000;
+      const bloco = `etapa_${n}`, limite = n <= 2 ? 1200 : 3000;
       const gerar = t => n <= 2 ? this.etapa12(n, t) : n === 3 ? this.etapa3(t) : this.etapa4(t);
       await this.bloco(gerar(true), bloco, "treino", limite);
       await aviso("O treino acabou", "<p>Agora começa para valer. Não haverá mais aviso de acerto ou erro.</p>", "Começar");

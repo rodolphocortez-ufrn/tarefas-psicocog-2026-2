@@ -282,3 +282,5 @@ Por sessão (calcular na análise, não precisa de coluna): duração total de c
    - **Ordem e algarismos iguais para todos** (sorteio com semente fixa). Treino: 6 ensaios (3 de cada regra, incluindo 1 de perseveração e 1 de intrusão), com feedback.
    - Novas colunas: `regra_ensaio` (verdes/vermelhos, também na etapa 3), `quadrado` (1/0), `troca_regra` (1 quando a regra muda em relação ao ensaio anterior, para o custo de troca), `erro_regra_trocada` (respondeu num No-Go de regra trocada). `condicao` na etapa 4 = `regra_verdes` / `regra_vermelhos`; `distancia_alvo` usa a contagem da regra do ensaio.
 7. Duração anunciada: cerca de 10 minutos.
+
+**Atualização 02/12/2026 (versão `1.2`):** nas etapas 1 e 2, o estímulo some sozinho após **1,2 s** (antes 2 s) se não houver clique/toque. Instrução da etapa 1: "O círculo some quando você clicar (tocar) ou depois de pouco mais de 1 segundo."
