@@ -68,6 +68,17 @@
   @media (max-width:380px) { .bcor { width:64px; height:64px; } }
   .bcor:active { transform:scale(.96); }
   .rot { text-align:center; color:var(--suave); font-size:.9rem; margin-top:6px; }
+  .ponto { width:18px; height:18px; border-radius:50%; background:#111; }
+  /* Atenção seletiva (cancelamento) */
+  .cancel { width:min(98vw,960px); display:flex; flex-direction:column; align-items:center; gap:10px; padding:8px; }
+  .modelo { display:flex; align-items:center; gap:12px; color:var(--suave); font-size:.95rem; }
+  .modelo .alvo { font-size:2.2rem; font-weight:800; line-height:1; padding:4px 14px; border:1px solid var(--borda); border-radius:10px; background:#fff; }
+  .grade { width:100%; height:min(calc(100vh - 100px), 560px); display:grid; grid-template-columns:repeat(15,1fr); grid-template-rows:repeat(8,1fr);
+           background:#fff; border:1px solid var(--borda); border-radius:12px; padding:6px; }
+  .grade span { display:flex; align-items:center; justify-content:center; font-family:Arial,Helvetica,sans-serif; font-weight:700;
+                font-size:clamp(15px, min(5vh, 2.8vw), 32px); cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent;
+                touch-action:manipulation; }
+  .grade span.marcado { color:#000 !important; }
 
 </style>
 </head>
@@ -298,16 +309,21 @@ document.addEventListener("DOMContentLoaded", () => {
    TAREFA — 02 Atenção: Teste de Stroop (spec v2, 01/12/2026)
    ===================================================================== */
 const CORES = [
-  { nome: "vermelho", palavra: "VERMELHO", hex: "#D62828", tecla: "d" },
-  { nome: "azul",     palavra: "AZUL",     hex: "#1D4ED8", tecla: "f" },
-  { nome: "verde",    palavra: "VERDE",    hex: "#15803D", tecla: "j" },
-  { nome: "amarelo",  palavra: "AMARELO",  hex: "#EAB308", tecla: "k" }
+  { nome: "vermelho", palavra: "VERMELHO", hex: "#D62828" },
+  { nome: "azul",     palavra: "AZUL",     hex: "#1D4ED8" },
+  { nome: "verde",    palavra: "VERDE",    hex: "#15803D" },
+  { nome: "amarelo",  palavra: "AMARELO",  hex: "#EAB308" }
 ];
+/* Grade fixa (8 linhas × 15 colunas) da etapa de atenção seletiva: igual para todos os participantes.
+   Gerada uma vez com semente fixa; 5 ou 6 alvos ("b" azul) por linha, 44 no total. */
+const GRADE = [["b:azul", "b:amarelo", "b:azul", "d:vermelho", "b:azul", "p:amarelo", "d:vermelho", "p:amarelo", "p:vermelho", "b:azul", "q:vermelho", "q:amarelo", "d:vermelho", "p:vermelho", "b:azul"], ["d:vermelho", "b:azul", "b:azul", "p:azul", "d:verde", "b:azul", "q:azul", "q:vermelho", "d:verde", "d:verde", "b:azul", "b:azul", "q:azul", "b:azul", "q:amarelo"], ["q:verde", "p:azul", "q:verde", "b:azul", "b:azul", "d:vermelho", "b:azul", "b:azul", "b:azul", "d:verde", "b:azul", "d:verde", "d:azul", "b:verde", "p:verde"], ["q:vermelho", "b:vermelho", "b:azul", "b:azul", "q:amarelo", "b:azul", "b:azul", "b:azul", "q:amarelo", "p:amarelo", "q:verde", "q:azul", "p:amarelo", "p:azul", "p:azul"], ["q:verde", "d:azul", "b:vermelho", "q:amarelo", "b:azul", "b:azul", "b:azul", "q:vermelho", "b:vermelho", "q:vermelho", "q:amarelo", "b:azul", "b:azul", "b:azul", "p:verde"], ["b:azul", "p:amarelo", "q:amarelo", "q:vermelho", "b:azul", "p:verde", "b:azul", "b:azul", "d:verde", "q:verde", "d:vermelho", "d:amarelo", "b:azul", "b:amarelo", "b:vermelho"], ["q:azul", "b:azul", "p:verde", "d:vermelho", "d:vermelho", "p:azul", "d:amarelo", "b:amarelo", "b:azul", "b:amarelo", "d:verde", "b:azul", "b:azul", "b:azul", "q:amarelo"], ["q:azul", "p:azul", "b:vermelho", "b:azul", "p:verde", "b:amarelo", "b:azul", "q:verde", "d:verde", "b:azul", "b:azul", "q:amarelo", "b:azul", "b:azul", "p:verde"]];
+const COR_HEX = Object.fromEntries(CORES.map(c => [c.nome, c.hex]));
+
 const TAREFA = {
   slug: "atencao_stroop",
-  versao: "1.0",
+  versao: "1.1",
   titulo: "Tarefa de cores e palavras",
-  duracao: "cerca de 3 minutos",
+  duracao: "cerca de 5 minutos",
   somenteComputador: false,
   debriefing: "",
 
@@ -350,24 +366,23 @@ const TAREFA = {
   },
 
   montarTela() {
-    const tecl = sessao.dispositivo === "computador";
     const p = palco(`<div class="stroop"><div class="area" id="area"></div>
-      <div class="botoes">${CORES.map((c, i) => `<div><div class="bcor" data-i="${i}" style="background:${c.hex}"></div>${tecl ? `<div class="rot">${c.tecla.toUpperCase()}</div>` : ""}</div>`).join("")}</div></div>`);
+      <div class="botoes">${CORES.map((c, i) => `<div class="bcor" data-i="${i}" style="background:${c.hex}"></div>`).join("")}</div></div>`);
     this.area = p.querySelector("#area");
     this.botoes = [...p.querySelectorAll(".bcor")];
   },
 
   async ensaio(e, bloco, n, tipo) {
     this.area.innerHTML = "";
-    const ant = contarAntecipacoes(CORES.map(c => c.tecla));
+    let antecipacoes = 0; const conta = () => antecipacoes++;
+    this.botoes.forEach(b => b.addEventListener("pointerdown", conta));
     await esperar(500);                                   // intervalo (botões visíveis)
-    this.area.innerHTML = '<div class="fixacao">+</div>';
-    await esperar(500);                                   // fixação
+    this.area.innerHTML = '<div class="ponto"></div>';
+    await esperar(500);                                   // fixação: círculo preto
     this.area.innerHTML = `<div class="palavra" style="color:${e.cor.hex}">${e.palavra}</div>`;
     const inicio = await proximoQuadro();
-    const antecipacoes = ant();
-    const teclas = {}; CORES.forEach((c, i) => teclas[c.tecla] = i);
-    const r = await aguardarResposta({ inicio, teclas, limiteMs: 3000,
+    this.botoes.forEach(b => b.removeEventListener("pointerdown", conta));
+    const r = await aguardarResposta({ inicio, teclas: {}, limiteMs: 3000,
       alvos: this.botoes.map((el, i) => ({ el, valor: i })) });
     const escolhida = r.valor === null ? null : CORES[r.valor];
     const acertou = escolhida === e.cor;
@@ -377,7 +392,7 @@ const TAREFA = {
       resposta_correta: e.cor.nome, correto: acertou ? 1 : 0,
       tr_ms: r.tr_ms === null ? "" : r.tr_ms, sem_resposta: r.valor === null ? 1 : 0, antecipacoes,
       resposta_muito_rapida: r.tr_ms !== null && r.tr_ms < 150 ? 1 : 0
-    }, { palavra: e.palavra, cor_fonte: e.cor.nome, posicao_correta: CORES.indexOf(e.cor) + 1 });
+    }, this.extras({ palavra: e.palavra, cor_fonte: e.cor.nome, posicao_correta: CORES.indexOf(e.cor) + 1 }));
     if (tipo === "treino") {
       const msg = r.valor === null ? ["Muito lento", "var(--suave)"] : acertou ? ["Correto", "var(--verde)"] : ["Errado", "var(--vermelho)"];
       this.area.innerHTML = `<div class="feedback" style="color:${msg[1]}">${msg[0]}</div>`;
@@ -389,15 +404,83 @@ const TAREFA = {
     const { treino, principal } = this.montarEnsaios();
     const tecl = sessao.dispositivo === "computador";
     await aviso("Instruções", `<p>Na tela aparecerá uma palavra escrita em uma determinada cor. Sua tarefa é identificar a <strong>COR DA LETRA</strong>, ignorando o significado da palavra.</p>
-      <p>Abaixo da palavra há 4 quadrados coloridos, sempre na mesma posição. Escolha o quadrado da cor em que a palavra está escrita (teclas D, F, J, K ou clique/toque), o mais rápido que puder, sem errar.</p>
-      <p>${tecl ? "Use as teclas <strong>D, F, J e K</strong> (da esquerda para a direita) ou clique nos quadrados." : "Toque no quadrado da cor escolhida."}</p>
+      <p>Abaixo da palavra há 4 quadrados coloridos, sempre na mesma posição. ${sessao.dispositivo === "computador" ? "Clique" : "Toque"} no quadrado da cor em que a palavra está escrita, o mais rápido que puder.</p>
       <p class="suave">Se você tem dificuldade para distinguir cores, esta tarefa pode não ser adequada.</p>
       <p>Primeiro faremos um treino curto, com aviso de acerto e erro.</p>`, "Começar o treino");
     this.montarTela();
     for (let i = 0; i < treino.length; i++) await this.ensaio(treino[i], "treino", i + 1, "treino");
-    await aviso("O treino acabou", "<p>Agora começa para valer. A partir daqui você <strong>não receberá mais aviso</strong> de acerto ou erro.</p><p>Lembre-se: escolha a cor da <strong>letra</strong>, o mais rápido que puder, sem errar.</p>", "Começar");
+    await aviso("O treino acabou", "<p>Agora começa para valer. A partir daqui você <strong>não receberá mais aviso</strong> de acerto ou erro.</p><p>Lembre-se: escolha a cor da <strong>letra</strong>, o mais rápido que puder.</p>", "Começar");
     this.montarTela();
     for (let i = 0; i < principal.length; i++) await this.ensaio(principal[i], "principal", i + 1, "experimental");
+    await this.atencaoSeletiva();
+  },
+
+  /* Todas as linhas levam todas as colunas extras (a planilha monta o cabeçalho a partir da 1ª linha). */
+  extras(x) {
+    return Object.assign({ palavra: "", cor_fonte: "", posicao_correta: "", linha: "", coluna: "", posicao_leitura: "", letra: "", cor_letra: "",
+      alvo: "", intervalo_acerto_anterior_ms: "", acertos: "", erros: "", omissoes: "", omissoes_ate_mais_distante: "",
+      alvos_total: "", tr_inicial_ms: "", ultimo_marcado: "", mais_distante_marcado: "", orientacao: "" }, x);
+  },
+
+  /* Aparelho de toque na vertical: pede para girar (pode seguir assim mesmo). */
+  async pedirHorizontal() {
+    if (sessao.dispositivo === "computador" || innerWidth > innerHeight) return;
+    await new Promise(res => {
+      const p = palco(`<div class="cartao" style="max-width:420px;text-align:center"><h1>Gire o celular</h1>
+        <p>Coloque o aparelho na posição <strong>horizontal</strong>. Se a tela não girar, desative o bloqueio de rotação nas configurações rápidas do celular.</p>
+        <div class="acoes" style="justify-content:center"><button class="btn sec" id="assim">Continuar na vertical</button></div></div>`);
+      const ok = () => { if (innerWidth > innerHeight) fim(); };
+      const fim = () => { removeEventListener("resize", ok); res(); };
+      addEventListener("resize", ok); p.querySelector("#assim").onclick = fim;
+    });
+  },
+
+  async atencaoSeletiva() {
+    const toque = sessao.dispositivo !== "computador";
+    await aviso("Atenção seletiva", `<p>Agora você verá uma série de letras na próxima tela. Toda vez que você encontrar uma letra <strong>"b"</strong> na cor <strong style="color:${COR_HEX.azul}">azul</strong>, você deve ${toque ? "tocar" : "clicar"} nela.</p>
+      <p>Você deve seguir procurando a cada linha, não devendo buscar aleatoriamente. Você terá <strong>1 min</strong> para isso.</p>
+      ${toque ? "<p>Se você estiver utilizando um celular, você deve colocar na posição horizontal (atenção para a configuração de bloqueio de rotação do seu celular).</p>" : ""}`, "Começar");
+    await this.pedirHorizontal();
+    const orientacao = innerWidth > innerHeight ? "horizontal" : "vertical";
+    const itens = GRADE.flat().map((c, i) => { const [letra, cor] = c.split(":"); return { i, linha: Math.floor(i / 15) + 1, coluna: i % 15 + 1, letra, cor, alvo: c === "b:azul" }; });
+    const p = palco(`<div class="cancel"><div class="modelo">Procure: <span class="alvo" style="color:${COR_HEX.azul}">b</span></div>
+      <div class="grade">${itens.map(it => `<span data-i="${it.i}" style="color:${COR_HEX[it.cor]}">${it.letra}</span>`).join("")}</div></div>`);
+    const spans = [...p.querySelectorAll(".grade span")];
+    const inicio = await proximoQuadro();
+    const marcados = [];                       // na ordem dos cliques
+    let ultimoAcerto = inicio;
+    await new Promise(res => {
+      const clicar = e => {
+        e.preventDefault();
+        const el = e.target.closest("span"); if (!el || el.classList.contains("marcado")) return;
+        el.classList.add("marcado");
+        const it = itens[+el.dataset.i], t = performance.now();
+        const ms = x => Math.round(x * 10) / 10;
+        marcados.push(it);
+        registrar({ modo_resposta: e.pointerType === "mouse" ? "mouse" : "toque", bloco: "atencao_seletiva", tipo_ensaio: "busca",
+          ensaio_no_bloco: marcados.length, condicao: "busca", estimulo: `${it.letra} ${it.cor}`, resposta: `${it.letra} ${it.cor}`,
+          resposta_correta: "b azul", correto: it.alvo ? 1 : 0, tr_ms: ms(t - inicio), sem_resposta: 0, antecipacoes: 0, resposta_muito_rapida: "" },
+          this.extras({ linha: it.linha, coluna: it.coluna, posicao_leitura: it.i + 1, letra: it.letra, cor_letra: it.cor, alvo: it.alvo ? 1 : 0,
+            intervalo_acerto_anterior_ms: it.alvo ? ms(t - ultimoAcerto) : "", orientacao }));
+        if (it.alvo) ultimoAcerto = t;
+      };
+      p.querySelector(".grade").addEventListener("pointerdown", clicar);
+      setTimeout(() => { p.querySelector(".grade").removeEventListener("pointerdown", clicar); res(); }, 60000);
+    });
+    // Resumo: acertos, erros e omissões (alvos não marcados antes do último estímulo marcado, na ordem de leitura).
+    const marcadosSet = new Set(marcados.map(m => m.i));
+    const omissoesAte = lim => itens.filter(it => it.alvo && it.i < lim && !marcadosSet.has(it.i)).length;
+    const ultimo = marcados.length ? marcados[marcados.length - 1].i : -1;
+    const maisDistante = marcados.length ? Math.max(...marcados.map(m => m.i)) : -1;
+    const acertos = marcados.filter(m => m.alvo).length;
+    const trInicial = linhas.find(l => l.tipo_ensaio === "busca");
+    registrar({ modo_resposta: "", bloco: "atencao_seletiva", tipo_ensaio: "resumo", ensaio_no_bloco: "", condicao: "busca",
+      estimulo: "grade 8x15, alvo b azul", resposta: "", resposta_correta: "", correto: "", tr_ms: "", sem_resposta: marcados.length ? 0 : 1,
+      antecipacoes: 0, resposta_muito_rapida: "" },
+      this.extras({ acertos, erros: marcados.length - acertos, omissoes: omissoesAte(ultimo), omissoes_ate_mais_distante: omissoesAte(maisDistante),
+        alvos_total: itens.filter(it => it.alvo).length, tr_inicial_ms: trInicial ? trInicial.tr_ms : "",
+        ultimo_marcado: ultimo + 1 || "", mais_distante_marcado: maisDistante + 1 || "", orientacao }));
+    palco('<div class="centro-msg">Tempo esgotado</div>'); await esperar(1200);
   }
 };
 

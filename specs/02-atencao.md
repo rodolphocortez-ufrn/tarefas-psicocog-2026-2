@@ -193,3 +193,37 @@ Não há áudios nem imagens. Arquivos relacionados:
 - `checklist/VALIDACAO-02-atencao.md` — bloco do checklist para validação.
 - `STATUS-02-atencao.md` — linha para o `STATUS.md` (status GERADA).
 - `specs/02-atencao.md` — spec intermediária (30/11), substituída por este arquivo.
+
+
+---
+
+## Adendo 02/12/2026 — ajustes do professor (versão da tarefa `1.1`)
+
+### Stroop
+1. **Resposta só por clique ou toque** nos 4 quadrados coloridos, sem letras (D F J K retiradas da tela e do teclado).
+2. **Instrução:** "Na tela aparecerá uma palavra escrita em uma determinada cor. Sua tarefa é identificar a COR DA LETRA, ignorando o significado da palavra. Abaixo da palavra há 4 quadrados coloridos, sempre na mesma posição. Clique (ou Toque) no quadrado da cor em que a palavra está escrita, o mais rápido que puder." (retirado "sem errar"). Mantidos o aviso de dificuldade com cores e a frase do treino.
+3. **Tela após o treino:** "Lembre-se: escolha a cor da letra, o mais rápido que puder." (retirado "sem errar").
+4. **Fixação:** círculo preto (18 px) no lugar da cruz, 500 ms.
+5. **Antecipações:** toques ou cliques nos quadrados durante o intervalo e a fixação.
+
+### Nova etapa: Atenção seletiva (cancelamento), depois do Stroop
+- **Instrução** (texto do professor): "Agora você verá uma série de letras na próxima tela. Toda vez que você encontrar uma letra "b" na cor azul, você deve clicar/tocar nela. Você deve seguir procurando a cada linha, não devendo buscar aleatoriamente. Você terá 1min para isso." No celular/tablet, acrescenta: "Se você estiver utilizando um celular, você deve colocar na posição horizontal (atenção para a configuração de bloqueio de rotação do seu celular)."
+- **Celular na vertical:** tela pedindo para girar; segue sozinha quando o aparelho gira, ou pelo botão "Continuar na vertical". A orientação é gravada (`orientacao`).
+- **Estímulos:** letras p, q, d, b nas 4 cores do Stroop. Modelo "b" azul acima, em separado. Grade de 8 linhas × 15 colunas, **fixa e igual para todos** (gerada uma vez com semente fixa), com 5 ou 6 alvos por linha (44 no total). Distratores sorteados entre as 15 combinações restantes (inclui "b" em outras cores e p/q/d em azul).
+- **Duração:** 60 s, sem cronômetro visível e sem feedback. Item clicado fica preto e não pode ser desmarcado. Ao fim: "Tempo esgotado".
+- **Registro:** uma linha por clique (`bloco = atencao_seletiva`, `tipo_ensaio = busca`) com `linha`, `coluna`, `posicao_leitura` (1–120), `letra`, `cor_letra`, `alvo`, `correto`, `tr_ms` (desde o início da grade) e `intervalo_acerto_anterior_ms` (nos acertos: desde o acerto anterior; no 1º acerto, desde o início). Mais uma linha `tipo_ensaio = resumo` com `acertos`, `erros`, `omissoes`, `omissoes_ate_mais_distante`, `alvos_total`, `tr_inicial_ms` (1º clique), `ultimo_marcado`, `mais_distante_marcado`, `orientacao`.
+- **Omissões:** alvos não marcados que estão antes do **último estímulo marcado** (na ordem de leitura: à esquerda na mesma linha e nas linhas de cima). Como o participante pode voltar a uma linha anterior, também é gravada a versão calculada até o estímulo **mais distante** marcado (`omissoes_ate_mais_distante`); as duas coincidem quando a busca segue a ordem de leitura.
+- Todas as linhas (Stroop e busca) levam todas as colunas extras, para o cabeçalho da planilha sair completo.
+
+Grade (b = alvo "b" azul; demais: letra·cor):
+
+| linha | itens (colunas 1–15) | alvos |
+|---|---|---|
+| 1 | **b** b·ama **b** d·ver **b** p·ama d·ver p·ama p·ver **b** q·ver q·ama d·ver p·ver **b** | 5 |
+| 2 | d·ver **b** **b** p·azu d·ver **b** q·azu q·ver d·ver d·ver **b** **b** q·azu **b** q·ama | 6 |
+| 3 | q·ver p·azu q·ver **b** **b** d·ver **b** **b** **b** d·ver **b** d·ver d·azu b·ver p·ver | 6 |
+| 4 | q·ver b·ver **b** **b** q·ama **b** **b** **b** q·ama p·ama q·ver q·azu p·ama p·azu p·azu | 5 |
+| 5 | q·ver d·azu b·ver q·ama **b** **b** **b** q·ver b·ver q·ver q·ama **b** **b** **b** p·ver | 6 |
+| 6 | **b** p·ama q·ama q·ver **b** p·ver **b** **b** d·ver q·ver d·ver d·ama **b** b·ama b·ver | 5 |
+| 7 | q·azu **b** p·ver d·ver d·ver p·azu d·ama b·ama **b** b·ama d·ver **b** **b** **b** q·ama | 5 |
+| 8 | q·azu p·azu b·ver **b** p·ver b·ama **b** q·ver d·ver **b** **b** q·ama **b** **b** p·ver | 6 |
