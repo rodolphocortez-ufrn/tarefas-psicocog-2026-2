@@ -44,6 +44,7 @@ function doPost(e) {
 
     const valores = linhas.map(l => cabecalho.map(c => (l[c] === undefined || l[c] === null) ? '' : l[c]));
     aba.getRange(aba.getLastRow() + 1, 1, valores.length, cabecalho.length).setValues(valores);
+    liberarReserva(nomeAba, idSessao);
     return resposta({ ok: true, gravadas: valores.length });
   } catch (err) {
     return resposta({ ok: false, erro: String(err) });
@@ -52,8 +53,62 @@ function doPost(e) {
   }
 }
 
-function doGet() {
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.acao === 'lista') return resposta(escolherLista(p));
   return resposta({ ok: true, mensagem: 'Receptor ativo.' });
+}
+
+/**
+ * Equilíbrio de listas (usado pela tarefa de Linguagem; inofensivo nas demais).
+ * GET ?acao=lista&tarefa=<aba>&n=<nº de listas>&id=<id_sessao>
+ * Conta, por lista, as sessões já gravadas na aba (coluna "lista") mais as reservas em andamento
+ * (sessões que começaram nos últimos 30 min e ainda não enviaram dados) e devolve a lista com menos
+ * participantes (empate: sorteio). A reserva some quando a sessão envia os dados ou após 30 min.
+ */
+function escolherLista(p) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const tarefa = String(p.tarefa || 'dados').slice(0, 90);
+    const n = Math.max(1, Math.min(20, parseInt(p.n, 10) || 1));
+    const contagem = Array(n).fill(0);
+    const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(tarefa);
+    const gravadas = {};
+    if (aba && aba.getLastRow() > 1) {
+      const cab = aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0];
+      const cId = cab.indexOf('id_sessao'), cLista = cab.indexOf('lista');
+      if (cId > -1 && cLista > -1) {
+        const v = aba.getRange(2, 1, aba.getLastRow() - 1, aba.getLastColumn()).getValues();
+        v.forEach(r => { if (r[cId]) gravadas[r[cId]] = parseInt(r[cLista], 10); });
+      }
+    }
+    Object.keys(gravadas).forEach(id => { const l = gravadas[id]; if (l >= 1 && l <= n) contagem[l - 1]++; });
+    const props = PropertiesService.getScriptProperties(), chave = 'reservas_' + tarefa;
+    const reservas = JSON.parse(props.getProperty(chave) || '{}'), agora = Date.now();
+    Object.keys(reservas).forEach(id => {
+      if (gravadas[id] !== undefined || agora - reservas[id][1] > 30 * 60 * 1000) delete reservas[id];
+      else if (reservas[id][0] >= 1 && reservas[id][0] <= n) contagem[reservas[id][0] - 1]++;
+    });
+    const minimo = Math.min.apply(null, contagem);
+    const candidatas = contagem.map((c, i) => c === minimo ? i + 1 : 0).filter(Boolean);
+    const lista = candidatas[Math.floor(Math.random() * candidatas.length)];
+    if (p.id) reservas[String(p.id).slice(0, 20)] = [lista, agora];
+    props.setProperty(chave, JSON.stringify(reservas));
+    return { ok: true, lista: lista, contagem: contagem };
+  } catch (err) {
+    return { ok: false, erro: String(err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function liberarReserva(tarefa, id) {
+  const props = PropertiesService.getScriptProperties(), chave = 'reservas_' + tarefa;
+  const txt = props.getProperty(chave);
+  if (!txt || !id) return;
+  const reservas = JSON.parse(txt);
+  if (reservas[id]) { delete reservas[id]; props.setProperty(chave, JSON.stringify(reservas)); }
 }
 
 function resposta(obj) {

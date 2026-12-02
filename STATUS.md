@@ -12,7 +12,7 @@ Quem gera: `Claude` (aqui) ou `Codex`. Uma tarefa por vez, uma pessoa/ferramenta
 | 07 | Percepção — Navon | EM_REVISAO | URL colada (01/12); falta teste real | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/07-percepcao/ | |
 | 03 | Funções executivas — Go/No-Go | EM_REVISAO | URL colada (01/12); falta teste real | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/03-funcoes-executivas/ | |
 | 06 | Memória — aprendizagem de listas (reformulada 02/12) | EM_REVISAO | URL colada (01/12); falta teste real | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/06-memoria/ | Lógica de texto livre: mais delicada |
-| 05 | Linguagem — restauração fonêmica | EM_REVISAO | PILOTO (01/12) só com o Radical 1: 1 item crítico sorteado + 2 controles; URL colada; versão completa aguarda P8–P10 | Claude | Rodolpho | — | Depende dos áudios; edição de áudio aqui |
+| 05 | Linguagem — restauração fonêmica (v2.0, 9 frases do grupo) | EM_REVISAO | Áudios editados 02/12; falta escuta de conferência e atualizar o Apps Script da planilha | Claude | Rodolpho | https://rodolphocortez-ufrn.github.io/tarefas-psicocog-2026-2/tarefas/05-linguagem/ | Equilíbrio de listas via receptor |
 
 A ordem da tabela é a ordem sugerida de geração (da mais pronta para a menos pronta).
 

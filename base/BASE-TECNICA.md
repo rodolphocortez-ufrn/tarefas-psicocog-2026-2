@@ -96,3 +96,6 @@ O texto abaixo descreve a opção A; se a B for escolhida, só esta seção muda
 - Proposta padrão: repositório GitHub com GitHub Pages. Cada tarefa vira `https://<usuario>.github.io/<repo>/tarefas/NN-<tema>/`.
 - [DECIDIDO] GitHub Pages, repositório público (Pages em repositório privado exige plano pago).
 - Por ser público: nenhum nome de aluno, nenhuma URL secreta além do endpoint de envio.
+
+## Receptor: equilíbrio de listas (02/12/2026)
+`apps-script.gs` ganhou `GET ?acao=lista&tarefa=<aba>&n=<listas>&id=<id_sessao>`, que devolve a lista com menos participantes (gravados na aba + reservas em andamento de até 30 min). Hoje só a tarefa 05 usa. Colar o código novo não muda nada nas outras tarefas; para Linguagem, depois de colar, publicar em **Implantar > Gerenciar implantações > editar (lápis) > Versão: Nova versão > Implantar**, para manter a mesma URL.
