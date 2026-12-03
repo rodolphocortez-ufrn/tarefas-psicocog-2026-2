@@ -21,7 +21,7 @@
 <body><main>
   <div class="eyebrow">Psicologia Cognitiva · UFRN 2026.2</div>
   <h1>Participantes por atividade</h1>
-  <p class="sub">Número de participantes que concluíram a atividade, atualizado a cada minuto.</p>
+  <p class="sub">Número de participantes que concluíram a atividade, atualizado a cada 2 minutos.</p>
   <div class="grade" id="grade"></div>
   <p class="rodape" id="hora">Carregando…</p>
 </main>
@@ -92,5 +92,5 @@ async function atualizar() {
   });
   document.getElementById("hora").textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
-atualizar(); setInterval(atualizar, 60000);
+atualizar(); setInterval(atualizar, 120000 + Math.floor(Math.random() * 20000));   // a cada ~2 min, com folga aleatória
 </script></body></html>

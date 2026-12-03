@@ -44,7 +44,9 @@ function doPost(e) {
 
     const valores = linhas.map(l => cabecalho.map(c => (l[c] === undefined || l[c] === null) ? '' : l[c]));
     aba.getRange(aba.getLastRow() + 1, 1, valores.length, cabecalho.length).setValues(valores);
+    SpreadsheetApp.flush();   // grava antes de liberar o lock: o próximo envio já enxerga estas linhas (evita duplicatas)
     liberarReserva(nomeAba, idSessao);
+    CacheService.getScriptCache().remove('contagem_' + nomeAba);
     return resposta({ ok: true, gravadas: valores.length });
   } catch (err) {
     return resposta({ ok: false, erro: String(err) });
@@ -110,7 +112,20 @@ function escolherLista(p) {
  */
 function contarParticipantes(p) {
   try {
-    const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(String(p.tarefa || '').slice(0, 90));
+    const tarefa = String(p.tarefa || '').slice(0, 90), cache = CacheService.getScriptCache();
+    const guardado = cache.get('contagem_' + tarefa);
+    if (guardado !== null) return { ok: true, participantes: Number(guardado) };
+    const r = contarNaAba(tarefa);
+    if (r.ok) cache.put('contagem_' + tarefa, String(r.participantes), 120);
+    return r;
+  } catch (err) {
+    return { ok: false, erro: String(err) };
+  }
+}
+
+function contarNaAba(tarefa) {
+  try {
+    const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(tarefa);
     if (!aba || aba.getLastRow() < 2) return { ok: true, participantes: 0 };
     const cab = aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0];
     const c = cab.indexOf('id_sessao');

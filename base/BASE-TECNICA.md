@@ -105,3 +105,7 @@ O texto abaixo descreve a opção A; se a B for escolhida, só esta seção muda
 
 ## Tela final (02/12/2026)
 Removidos o texto explicativo (debriefing) e o código da participação na tela final. Todas as atividades mostram só: "Obrigado por contribuir com nosso processo de aprendizagem!" e "Ass.: Todos que fazem parte da turma de Psicologia Cognitiva do Departamento de Psicologia da UFRN (2026.2)", além do contato. O campo `debriefing` de cada tarefa continua no código, mas não é exibido. Em Funções Executivas, quem não passa no filtro de cores vê uma tela "Tarefa encerrada" explicando o motivo.
+
+## Receptor: flush e cache (03/12/2026)
+- `doPost` chama `SpreadsheetApp.flush()` antes de liberar o lock. Sem isso, um envio repetido quase simultâneo podia não enxergar as linhas recém-gravadas e duplicar a sessão (aconteceu uma vez em FE: SYMV95).
+- A contagem do monitor fica em cache por 120 s e é invalidada a cada envio. O monitor consulta a cada ~2 min, com folga aleatória, para reduzir execuções simultâneas (limite do Google: 30 por usuário, somando todos os scripts).
