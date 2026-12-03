@@ -59,14 +59,73 @@ Documento de passagem entre a sessão que **construiu as 7 tarefas** e a sessão
 
 ## 6. Preferências do professor para a sessão de análise
 
-- Usar **R**, com scripts reproduzíveis por tarefa.
-  - Estrutura sugerida: `analise/R/00_pacotes.R`, `01_importar_limpar_<tarefa>.R`, `02_descritivas_<tarefa>.R`, `03_inferencial_<tarefa>.R`.
-  - Pacotes: tidyverse, readxl ou googlesheets4, lme4/glmmTMB, emmeans, effectsize, rstatix.
+- Usar **R**, com um script reproduzível por etapa e por tarefa, rodado no **MacBook do professor** pelo terminal (`Rscript`) ou pelo RStudio.
+- Pacotes: tidyverse, readxl, here, lme4/glmmTMB, emmeans, effectsize, rstatix.
 - **Atuar como tutor:** explicar o porquê de cada escolha estatística e metodológica (teste, pressupostos, tamanho de efeito, modelo misto contra média por participante), e não só entregar o resultado.
-- Os grupos apresentam os resultados em **pôster**. As saídas devem ser tabelas e gráficos simples, com tamanho de efeito.
+- Os grupos apresentam os resultados em **pôster**. As saídas devem ser tabelas (.csv) e gráficos (.png, 300 dpi) simples, com tamanho de efeito.
+
+### 6.1 Ambiente no Mac (macOS)
+
+**Pasta do projeto** (sem acentos nem espaços no caminho, para evitar aspas e erros no terminal):
+
+```
+~/Documents/psicocog-2026-2-analise/
+├── .here                  ← arquivo vazio que marca a raiz (usado pelo pacote here)
+├── dados_brutos/          ← os .xlsx baixados das planilhas, NUNCA editados à mão
+│   ├── 01_pensamento.xlsx
+│   ├── 02_atencao.xlsx
+│   ├── 03_funcoes_executivas.xlsx
+│   ├── 04_inteligencia.xlsx
+│   ├── 05_linguagem.xlsx
+│   ├── 06_memoria.xlsx
+│   └── 07_percepcao.xlsx
+├── dados_limpos/          ← gerados pelos scripts (.rds e .csv)
+├── R/
+│   ├── 00_pacotes.R       ← instala/carrega pacotes; roda uma vez
+│   ├── 00_funcoes.R       ← funções comuns (importar, limpar, d′ etc.)
+│   ├── 01_pensamento.R    ← um script por tarefa: importar → limpar → descrever → testar → salvar
+│   └── …
+└── saidas/
+    ├── tabelas/
+    └── figuras/
+```
+
+**Criar a estrutura** (Terminal do Mac, uma vez):
+
+```bash
+mkdir -p ~/Documents/psicocog-2026-2-analise/{dados_brutos,dados_limpos,R,saidas/tabelas,saidas/figuras}
+touch ~/Documents/psicocog-2026-2-analise/.here
+```
+
+**Regras de caminho nos scripts:**
+- Nunca usar caminho absoluto (`/Users/...`) nem `setwd()`. Usar `here::here("dados_brutos", "01_pensamento.xlsx")`. O pacote acha a raiz pelo arquivo `.here`, de qualquer pasta de onde o script for chamado.
+- Nomes de arquivo em minúsculas, sem acentos, com `_`.
+- Leitura com `readxl::read_excel()`. Escrita com `readr::write_csv()`, que grava UTF-8 com ponto decimal. Para abrir no Excel em português, usar `readr::write_excel_csv2()` (ponto e vírgula e vírgula decimal).
+- Figuras com `ggsave(here::here("saidas", "figuras", "...png"), width = 16, height = 10, units = "cm", dpi = 300)`.
+
+**Rodar** (Terminal):
+
+```bash
+cd ~/Documents/psicocog-2026-2-analise
+Rscript R/00_pacotes.R          # só na primeira vez
+Rscript R/01_pensamento.R
+```
+
+- Se `Rscript` não for encontrado: instalar o R pelo CRAN (instalador para Apple Silicon ou Intel, conforme o Mac). O comando vem junto, em `/usr/local/bin/Rscript`.
+- Conferir com `Rscript --version`.
+- Pacotes como lme4 vêm compilados do CRAN para Mac. Se algum pedir compilação, instalar as ferramentas com `xcode-select --install`.
+
+**Baixar os dados:** em cada planilha, com a aba da tarefa aberta, ir em **Arquivo → Fazer download → Microsoft Excel (.xlsx)**. O arquivo vai para `~/Downloads`. Mover para `dados_brutos/` com o nome da lista acima. Ao baixar de novo durante a coleta, substituir o arquivo anterior: os scripts sempre leem o mais recente.
 
 ## 7. Como abrir a nova sessão
 
-Anexe ao projeto, ou envie na primeira mensagem, este arquivo e os dados exportados (.xlsx) das tarefas que serão analisadas. Peça para clonar o repositório e ler `specs/NN-*.md`, com atenção aos adendos, antes de escrever código. Sugestão de primeira mensagem:
+1. Abra uma **conversa nova dentro do projeto "Psicologia Cognitiva - UFRN 2026.2"**. Assim, este documento fica disponível como documento do projeto.
+2. Crie a pasta do Mac (seção 6.1) e baixe o .xlsx da tarefa que vai analisar primeiro.
+3. Escolha uma destas formas de trabalhar:
+   - **Pelo app Claude no Mac, com a pasta conectada (recomendado):** no app desktop, use **+ → Adicionar pasta** e escolha `~/Documents/psicocog-2026-2-analise`. O Claude grava os scripts direto em `R/` e pode rodar o `Rscript` no Mac para conferir as saídas com você.
+   - **Sem conectar a pasta:** anexe o .xlsx na conversa. O Claude devolve os scripts como arquivos; você salva em `R/` e roda no Terminal.
+4. Primeira mensagem sugerida:
 
-> "Vamos analisar os dados das tarefas da Unidade II em R. Leia `analise/LEIA-ME-ANALISE.md` e a spec da tarefa X no repositório `rodolphocortez-ufrn/tarefas-psicocog-2026-2`. Comece pela importação e limpeza, explicando cada decisão."
+> "Vamos começar a análise de dados das tarefas da Unidade II em R, rodando com Rscript no meu MacBook. Leia o documento do projeto `claude/analise-dados-unidade2-leia-me.md` e a spec da tarefa 01 (Pensamento) no repositório `rodolphocortez-ufrn/tarefas-psicocog-2026-2`, com atenção aos adendos. Use a estrutura de pastas da seção 6.1. Comece por `00_pacotes.R`, `00_funcoes.R` e pela importação e limpeza de Pensamento, explicando cada decisão como tutor. Os dados estão em [anexo / na pasta conectada]."
+
+Sugestão de ordem: começar por uma tarefa intrassujeito simples (Pensamento ou Atenção) para montar a estrutura e as funções comuns. Linguagem fica para depois, por ser entre grupos e pedir revisão manual das transcrições.
