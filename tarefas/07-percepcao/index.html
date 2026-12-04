@@ -353,26 +353,31 @@ function svgNavon(cfg, g) {
 }
 const TAREFA = {
   slug: "percepcao_navon2",
-  versao: "2.1",
+  versao: "2.2",
   titulo: "Tarefa de percepção visual",
-  duracao: "cerca de 7 minutos",
+  duracao: "cerca de 4 minutos",
   somenteComputador: false,
   debriefing: `<p>Nesta tarefa, a letra grande e as letras pequenas às vezes eram iguais e às vezes diferentes. Desde Navon (1977), sabe-se que muitas pessoas percebem a forma geral antes dos detalhes (<strong>precedência global</strong>), e que a letra grande pode atrapalhar a identificação das pequenas quando as duas são diferentes. Também variamos o tempo de exposição e o tamanho e a distância das letras pequenas, para ver como isso muda a percepção. Seus dados são anônimos.</p>`,
 
   /* ---------- Planejamento das tentativas ---------- */
+  /* Versão reduzida (v2.2): metade das tentativas, mantendo o equilíbrio.
+     Treino 4 · E1 7 blocos × 8 (cada configuração × nível uma vez por bloco) · E2 4 condições × 4 = 76. */
   planejar(rnd) {
     const comb = () => CONFIGS_HO.flatMap(cfg => ["global", "local"].map(nivel => ({ cfg, nivel })));
-    const treino = embaralharCom(comb().map(e => ({ ...e, exp: "treino", ms: CONFIG.treinoExposicaoMs, tam: "fixo", esp: "fixo", cond: "fixa" })), rnd);
+    /* Meio conjunto equilibrado: cada configuração uma vez; congruentes e incongruentes com um global e um local. */
+    const P0 = [["HH", "global"], ["OO", "local"], ["HO", "global"], ["OH", "local"]].map(([cfg, nivel]) => ({ cfg, nivel }));
+    const P1 = [["HH", "local"], ["OO", "global"], ["HO", "local"], ["OH", "global"]].map(([cfg, nivel]) => ({ cfg, nivel }));
+    const treino = embaralharCom((rnd() < .5 ? P0 : P1).map(e => ({ ...e, exp: "treino", ms: CONFIG.treinoExposicaoMs, tam: "fixo", esp: "fixo", cond: "fixa" })), rnd);
     const e1 = CONFIG.e1DuracoesMs.map((ms, b) => embaralharRestrito(
-      [...comb(), ...comb()].map(e => ({ ...e, exp: "E1", bloco: b + 1, ms, tam: "fixo", esp: "fixo", cond: "fixa" })), rnd));
-    /* E2: 4 condições × 8; cada quarto da sequência tem 2 tentativas de cada condição. */
+      comb().map(e => ({ ...e, exp: "E1", bloco: b + 1, ms, tam: "fixo", esp: "fixo", cond: "fixa" })), rnd));
+    /* E2: A e D recebem P0; B e C recebem P1 → cada configuração × nível aparece 2 vezes,
+       uma em cada tamanho e uma em cada espaçamento. Cada quarto da sequência tem 1 tentativa de cada condição. */
+    const meio = { A: P0, B: P1, C: P1, D: P0 };
     const porCond = Object.entries(CONDICOES_E2).map(([cond, [tam, esp]]) =>
-      embaralharCom(comb().map(e => ({ ...e, exp: "E2", ms: CONFIG.e2ExposicaoMs, tam, esp, cond })), rnd));
-    let e2 = [];
-    for (let k = 0; k < 4; k++) e2.push(...embaralharCom(porCond.flatMap(l => l.slice(2 * k, 2 * k + 2)), rnd));
-    for (let k = 0; k < 2000 && maxIguais(e2) > 3; k++) {
-      e2 = []; for (let q = 0; q < 4; q++) e2.push(...embaralharCom(porCond.flatMap(l => l.slice(2 * q, 2 * q + 2)), rnd));
-    }
+      embaralharCom(meio[cond].map(e => ({ ...e, exp: "E2", ms: CONFIG.e2ExposicaoMs, tam, esp, cond })), rnd));
+    const montar = () => { const s = []; for (let q = 0; q < 4; q++) s.push(...embaralharCom(porCond.map(l => l[q]), rnd)); return s; };
+    let e2 = montar();
+    for (let k = 0; k < 2000 && maxIguais(e2) > 3; k++) { porCond.forEach(l => embaralharCom(l, rnd)); e2 = montar(); }
     return { treino, e1, e2 };
   },
 
@@ -452,10 +457,10 @@ const TAREFA = {
       <p>Antes de cada figura, a tela indicará se você deverá identificar a letra <strong>GRANDE</strong> ou a letra <strong>PEQUENA</strong>. Quando estiver pronto(a), ${acao} em <strong>Ver figura</strong>.</p>
       <p>A figura aparecerá por um instante. Depois, ${acao} na letra que você viu: <strong>H</strong> ou <strong>O</strong>.</p>
       <p>Algumas figuras serão exibidas por um tempo muito curto. Se não tiver certeza, responda mesmo assim.</p>
-      <p>Você começará com 8 tentativas de treino, com aviso de acerto.</p>`, "Começar treino");
+      <p>Você começará com 4 tentativas de treino, com aviso de acerto.</p>`, "Começar treino");
     const taxa = await this.medirTaxa(); this.quadroMs = taxa.quadroMs; this.hz = taxa.hz;
     const cont = { treino: 0, E1: 0, E2: 0 };
-    const rodar = async lista => { for (const e of lista) { const n = ++cont[e.exp]; await this.ensaio(e, n, e.exp === "E1" ? (n - 1) % 16 + 1 : n); } };
+    const rodar = async lista => { for (const e of lista) { const n = ++cont[e.exp]; await this.ensaio(e, n, e.exp === "E1" ? (n - 1) % 8 + 1 : n); } };
     await rodar(plano.treino);
     await aviso("Parte 1 de 2 — Identificação de letras", `<p>O treino acabou. Agora não haverá mais aviso de acerto ou erro.</p>
       <p>As figuras aparecerão por períodos cada vez mais curtos. Antes de cada uma, aparecerá <strong>GRANDE</strong> ou <strong>PEQUENA</strong>, indicando qual letra você deverá identificar.</p>

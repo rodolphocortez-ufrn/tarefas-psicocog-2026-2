@@ -263,3 +263,13 @@ Pedido do professor depois do primeiro teste ("está tudo rodando automaticament
 - `tr_ms` = do aparecimento da pergunta até o clique ou toque. Como a resposta vem depois de a figura sumir e depende do deslocamento até o botão, o TR é um indicador de segurança da resposta, e não de velocidade de percepção. **A medida principal passa a ser a acurácia.**
 - **Antecipações:** cliques ou toques durante a cruz ou a figura.
 - **[ATENÇÃO na interpretação]:** sem máscara, a imagem persiste brevemente na memória icônica depois de sumir da tela. A duração real de processamento fica maior que a exposição, e as exposições curtas (33–67 ms) tendem a ficar mais fáceis do que no protocolo original.
+
+## Adendo 03/12/2026 — versão reduzida (v2.2)
+
+Motivo: participantes relataram cansaço e respostas ao acaso no fim da tarefa ("muito longo", alternância entre GRANDE e PEQUENA). Redução proporcional, à metade:
+
+- **Treino:** 8 → **4** (cada configuração uma vez; congruentes e incongruentes com um global e um local cada).
+- **E1:** 7 blocos × 16 → 7 × **8** (cada configuração × nível uma vez por bloco). Mantidas as 7 durações e a ordem decrescente.
+- **E2:** 32 → **16** (4 por condição A–D). A e D recebem o meio conjunto {HH-global, OO-local, HO-global, OH-local}; B e C, o complementar. Assim, cada configuração × nível aparece 2 vezes, uma em cada tamanho e uma em cada espaçamento. Cada quarto da sequência tem 1 tentativa de cada condição.
+- **Total:** 152 → **76** tentativas; duração de cerca de 4 minutos. As restrições de ordem (no máximo 3 respostas corretas iguais seguidas) e as colunas foram mantidas.
+- **Para a análise:** a aba `percepcao_navon2` passa a ter participantes da **v2.1** (152 tentativas) e da **v2.2** (76). As proporções de acerto por célula são comparáveis. Na v2.1 há 2 observações por célula do E1 e mais fadiga no fim, então vale usar `versao` como covariável ou fazer análise de sensibilidade. Uma alternativa é usar, da v2.1, só a primeira ocorrência de cada célula.
